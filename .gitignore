@@ -1,0 +1,35 @@
+# Python bytecode & virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Working renders & copyrighted media (NEVER commit audio/video)
+work/
+output/
+tmp/
+*.mp3
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.m4a
+*.flac
+*.webm
+*.ogg
+
+# Secrets & local configs
+.env
+**/.env
+.env.*
+!.env.example
+.tokens.json
+**/.tokens.json
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

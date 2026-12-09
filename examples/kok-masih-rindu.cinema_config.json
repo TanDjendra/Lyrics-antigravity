@@ -1,0 +1,141 @@
+{
+  "track": {
+    "title": "Kok Masih Rindu?",
+    "artist": "Akbar Chalay, Mingse",
+    "file_name": "pagiMalam.ts",
+    "function_name": "pagiMalam",
+    "project_name": "Code-Lyric Motion Graphics",
+    "clip_start": 17.0,
+    "clip_end": 62.2,
+    "outro_start": 57.7,
+    "hero_words": ["rindu", "10", "candu", "merindukanmu", "kamu"],
+    "sidebar_files": [
+      { "name": "pagiMalam.ts", "badge": "TS", "active": true, "modified": true },
+      { "name": "kokMasihRindu.ts", "badge": "TS" },
+      { "name": "waktu.ts", "badge": "TS" },
+      { "name": "package.json", "badge": "JS" }
+    ]
+  },
+  "terminal": {
+    "user": "dev@lytune",
+    "commit_msg": "feat: tiap detik merindukanmu",
+    "repo": "github.com/TanDjendra/Lyrics-antigravity.git",
+    "pushed_note": "✓ main -> main · pushed ✦"
+  },
+  "motion": {
+    "theme": "oled-midnight",
+    "atmosphere": "midnight-neon",
+    "dynamic_mood": true,
+    "mood_morph_sec": 1.4,
+    "section_moods": {
+      "intro": "rainy-galau",
+      "verse": "rainy-galau",
+      "pre": "midnight-neon",
+      "reff": "midnight-neon",
+      "climax": "warm-golden",
+      "break": "rainy-galau",
+      "outro": "dreamy-aurora"
+    },
+    "beat_pulse_mode": "auto",
+    "camera_sweep_deg": 13.5,
+    "verse_zoom": 1.48,
+    "reff_zoom": 1.74,
+    "climax_zoom": 1.82,
+    "dof_blur": true,
+    "glass_reflection": true,
+    "reff_letterbox": true,
+    "particles": false,
+    "keyclick_sfx": "quiet_only",
+    "keyclick_gain": 0.08
+  },
+  "events": [
+    {
+      "type": "tab_switch",
+      "at": 24.85,
+      "file": "kokMasihRindu.ts",
+      "fn": "kokMasihRindu",
+      "whoosh_sfx": true
+    },
+    {
+      "type": "glitch_cut",
+      "at": 24.87,
+      "dur": 0.22,
+      "intensity": 0.85,
+      "sfx": true
+    },
+    {
+      "type": "find_replace",
+      "at": 50.85,
+      "replaceAt": 52.1,
+      "end": 53.65,
+      "find": "cukup waktu",
+      "replace": "tetap kurang",
+      "sfx": true
+    }
+  ],
+  "lines": [
+    { "ln": 1, "start": 17.05, "end": 18.25, "role": "intro", "gutter": "add", "text": "async function kokMasihRindu(kamu: Kamu) {" },
+    { "ln": 2, "start": 18.3, "end": 20.15, "role": "verse", "gutter": "add", "text": "  let aku = await masihJuga.merindu()" },
+    { "ln": 3, "start": 20.2, "end": 22.15, "role": "verse", "gutter": "add", "text": "    .tanpaKu(\"malu-malu\");" },
+    { "ln": 4, "start": 23.5, "end": 24.75, "role": "pre", "gutter": "add", "text": "  ternyata.aku(() =>" },
+    { "ln": 5, "start": 24.89, "end": 26.75, "role": "reff", "gutter": "add", "text": "    aduh.enggakMau(\"jauh\")," },
+    { "ln": 6, "start": 26.85, "end": 28.55, "role": "reff", "gutter": "add", "text": "    jauh.dari(kamu));" },
+    { "ln": 7, "start": 29.31, "end": 31.25, "role": "reff", "gutter": "mod", "text": "  await aduh.enggakKuat(aku)" },
+    {
+      "ln": 8, "start": 31.35, "end": 32.92, "role": "reff", "gutter": "mod",
+      "text": "    .dibebani(\"rindu...\");",
+      "typeStyle": "sustained",
+      "lift": { "at": 31.4, "peakAt": 32.92, "end": 33.54, "scale": 1.38, "whoosh_sfx": true, "whoosh_dur": 0.62, "whoosh_gain": 0.38 }
+    },
+    { "ln": 9, "start": 33.65, "end": 37.65, "role": "reff", "gutter": "add", "text": "  if (!ada(kamu)) return enggakMau();" },
+    {
+      "ln": 10, "start": 38.2, "end": 40.95, "role": "climax", "gutter": "mod",
+      "errText": "  cintaCintaanku.nilai(1);",
+      "text": "  cintaCintaanku.nilai(10);",
+      "errAt": 39.45, "fixAt": 40.35, "errWord": "1", "errCaretCol": 24,
+      "errMsg": "TS2322: Expected 10, got 1",
+      "okMsg": "✓ Type '10' satisfied"
+    },
+    { "ln": 11, "start": 41.05, "end": 41.05, "role": "climax", "gutter": "", "blank": true, "text": "" },
+    {
+      "ln": 12, "start": 41.43, "end": 43.45, "role": "climax", "gutter": "add",
+      "text": "  kaKamu.buatMood(\"candu\");",
+      "suggest": {
+        "at": 42.1, "acceptAt": 43.15,
+        "items": [
+          { "label": "\"candu\"", "detail": "mood · 10/10", "kind": "✦", "selected": true },
+          { "label": "\"biasaAja\"", "detail": "false", "kind": "ƒ", "selected": false },
+          { "label": "\"bosen\"", "detail": "never", "kind": "ƒ", "selected": false }
+        ]
+      }
+    },
+    { "ln": 13, "start": 43.55, "end": 45.15, "role": "climax", "gutter": "add", "text": "  kaKamu.yang(\"kutunggu\");" },
+    { "ln": 14, "start": 45.35, "end": 45.35, "role": "reff", "gutter": "", "blank": true, "text": "" },
+    {
+      "ln": 15, "start": 45.77, "end": 48.85, "role": "reff", "gutter": "mod",
+      "text": "  tetapRindu.walau(terusBertemu);",
+      "diff": {
+        "oldText": "  if (bertemu) rindu = false;",
+        "strikeAt": 46.65, "replaceAt": 47.45,
+        "delBadge": "− git diff", "addBadge": "+ tetap rindu"
+      }
+    },
+    { "ln": 16, "start": 49.13, "end": 51.15, "role": "climax", "gutter": "add", "text": "  const seminggu = tujuhHari.map((h) =>" },
+    {
+      "ln": 17, "start": 51.2, "end": 53.55, "role": "climax", "gutter": "add",
+      "text": "    masih.enggakCukup(waktu));",
+      "select": { "word": "enggakCukup", "at": 52.0, "end": 53.65 }
+    },
+    { "ln": 18, "start": 53.72, "end": 53.72, "role": "climax", "gutter": "", "blank": true, "text": "" },
+    { "ln": 19, "start": 53.95, "end": 54.92, "role": "climax", "gutter": "mod", "text": "  tiapDetik.every((t) =>" },
+    {
+      "ln": 20, "start": 54.95, "end": 56.75, "role": "climax", "gutter": "mod",
+      "text": "    t.masih(\"merindukanmu...\"));",
+      "typeStyle": "sustained",
+      "lift": { "at": 54.98, "peakAt": 56.65, "end": 57.3, "scale": 1.3, "whoosh_sfx": true, "whoosh_dur": 0.6, "whoosh_gain": 0.36 }
+    },
+    { "ln": 21, "start": 57.38, "end": 58.45, "role": "reff", "gutter": "add", "text": "  // tiap detik masih merindukanmu ✦" },
+    { "ln": 22, "start": 58.5, "end": 59.45, "role": "reff", "gutter": "add", "text": "  return hati.selalu(kamu);", "finalOk": "✓ 0 errors · kamu" },
+    { "ln": 23, "start": 59.5, "end": 59.75, "role": "reff", "gutter": "add", "text": "}" }
+  ]
+}

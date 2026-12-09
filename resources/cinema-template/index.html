@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Code-Lyric Cinema 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=JetBrains+Mono:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <div id="visual-backdrop"></div>
+
+  <div class="stage" id="stage">
+    <div id="camera-rig">
+      <div class="ide-window" id="ide-window">
+        <div id="anamorphic-beam"></div>
+
+        <div class="ide-titlebar" id="ide-titlebar">
+          <div class="win-dots">
+            <span class="d-red"></span>
+            <span class="d-yel"></span>
+            <span class="d-grn"></span>
+          </div>
+          <div class="title-pill" id="title-pill">track.ts — Code-Lyric Motion Graphics</div>
+          <div class="ts-ver">
+            <span class="section-pill" id="section-pill">VERSE</span>
+            <span id="lang-ver">TS 5.x</span>
+          </div>
+        </div>
+
+        <div class="ide-body">
+          <aside class="ide-sidebar" id="ide-sidebar"></aside>
+
+          <div class="ide-main">
+            <div class="ide-tabs" id="ide-tabs">
+              <div class="ide-tab active">
+                <span class="ts-chip" id="tab-badge">TS</span>
+                <span id="tab-filename">track.ts</span>
+                <span class="dirty-dot"></span>
+              </div>
+              <div class="ide-tab">
+                <span id="tab-second">memory.d.ts</span>
+                <span style="opacity:0.45;margin-left:4px;">×</span>
+              </div>
+            </div>
+
+            <div class="ide-crumbs" id="ide-crumbs">
+              <span id="crumb-proj">Code-Lyric Motion Graphics</span>
+              <span>›</span>
+              <span>src</span>
+              <span>›</span>
+              <span id="crumb-file" style="color:#cbd5e1;">track.ts</span>
+              <span>›</span>
+              <span class="crumb-fn" id="crumb-fn">ƒ track</span>
+            </div>
+
+            <div class="ide-editor-viewport" id="ide-editor-viewport">
+              <div class="ide-editor" id="ide-editor"></div>
+              <div id="find-replace-bar">
+                <div class="fr-row"><span class="fr-lbl">Find</span><span class="fr-input fr-find" id="fr-find"></span></div>
+                <div class="fr-row"><span class="fr-lbl">Replace</span><span class="fr-input fr-rep" id="fr-rep"></span><span class="fr-status" id="fr-status"></span></div>
+              </div>
+              <div class="ide-minimap" id="ide-minimap">
+                <div class="mm-viewport" id="mm-viewport"></div>
+              </div>
+              <div class="editor-scrollbar">
+                <div class="editor-scroll-thumb" id="scroll-thumb"></div>
+              </div>
+            </div>
+
+            <div class="ide-terminal" id="ide-terminal">
+              <div class="term-tabs">
+                <span>PROBLEMS</span>
+                <span>OUTPUT</span>
+                <span class="t-active">&gt;_ TERMINAL</span>
+                <span>DEBUG CONSOLE</span>
+              </div>
+              <div class="term-body" id="term-body"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ide-statusbar" id="ide-statusbar">
+          <div class="sb-group">
+            <span class="sb-branch">⎇ main*</span>
+            <span id="sb-wave"><span class="sb-wbar"></span><span class="sb-wbar"></span><span class="sb-wbar"></span><span class="sb-wbar"></span><span class="sb-wbar"></span><span class="sb-wbar"></span><span class="sb-wbar"></span></span>
+            <span id="sb-bpm">120 BPM</span>
+            <span id="sb-errors">✓ 0 errors</span>
+          </div>
+          <div class="sb-group">
+            <span id="sb-pos">Ln 01, Col 1</span>
+            <span>UTF-8</span>
+            <span id="sb-lang">TypeScript</span>
+            <span id="sb-proj">Code-Lyric Motion Graphics</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="fx-canvas"></canvas>
+  <div class="vignette"></div>
+  <div id="beat-flash"></div>
+  <div class="letterbox" id="lb-top"></div>
+  <div class="letterbox" id="lb-bot"></div>
+  <div id="vscode-toast">
+    <div class="toast-icon" id="toast-icon">✦</div>
+    <div class="toast-copy">
+      <div class="toast-title" id="toast-title">EVENT</div>
+      <div class="toast-body" id="toast-body"></div>
+    </div>
+  </div>
+  <div id="visual-showcase">
+    <div id="visual-slides"></div>
+    <div class="vis-vignette"></div>
+    <div class="vis-sheen"></div>
+    <div class="vis-footer">
+      <div id="vis-caption"></div>
+      <div id="vis-bars"></div>
+    </div>
+  </div>
+  <div id="fade-curtain"></div>
+
+  <script>
+    (function () {
+      const bgCanvas = document.getElementById("bg-canvas");
+      const bgCtx = bgCanvas.getContext("2d");
+      const fxCanvas = document.getElementById("fx-canvas");
+      const fxCtx = fxCanvas.getContext("2d");
+      const stageEl = document.getElementById("stage");
+      const cameraRig = document.getElementById("camera-rig");
+      const ideWindow = document.getElementById("ide-window");
+      const beamEl = document.getElementById("anamorphic-beam");
+      const sectionPillEl = document.getElementById("section-pill");
+      const sidebarEl = document.getElementById("ide-sidebar");
+      const tabsEl = document.getElementById("ide-tabs");
+      const titlePillEl = document.getElementById("title-pill");
+      const crumbFileEl = document.getElementById("crumb-file");
+      const crumbFnEl = document.getElementById("crumb-fn");
+      const editorEl = document.getElementById("ide-editor");
+      const minimapEl = document.getElementById("ide-minimap");
+      const mmViewportEl = document.getElementById("mm-viewport");
+      const frBarEl = document.getElementById("find-replace-bar");
+      const frFindEl = document.getElementById("fr-find");
+      const frRepEl = document.getElementById("fr-rep");
+      const frStatusEl = document.getElementById("fr-status");
+      const scrollThumbEl = document.getElementById("scroll-thumb");
+      const termBodyEl = document.getElementById("term-body");
+      const sbPosEl = document.getElementById("sb-pos");
+      const sbErrEl = document.getElementById("sb-errors");
+      const sbBpmEl = document.getElementById("sb-bpm");
+      const sbWaveBars = Array.from(document.querySelectorAll("#sb-wave .sb-wbar"));
+      const beatFlashEl = document.getElementById("beat-flash");
+      const lbTopEl = document.getElementById("lb-top");
+      const lbBotEl = document.getElementById("lb-bot");
+      const toastEl = document.getElementById("vscode-toast");
+      const toastIconEl = document.getElementById("toast-icon");
+      const toastTitleEl = document.getElementById("toast-title");
+      const toastBodyEl = document.getElementById("toast-body");
+      const visBackdropEl = document.getElementById("visual-backdrop");
+      const visShowcaseEl = document.getElementById("visual-showcase");
+      const visSlidesEl = document.getElementById("visual-slides");
+      const visCaptionEl = document.getElementById("vis-caption");
+      const visBarsEl = document.getElementById("vis-bars");
+      const fadeCurtain = document.getElementById("fade-curtain");
+      const chromeEls = [
+        document.getElementById("ide-titlebar"),
+        sidebarEl,
+        document.getElementById("ide-tabs"),
+        document.getElementById("ide-crumbs"),
+      ];
+
+      const ATMOSPHERES = {
+        "midnight-neon": {
+          bg: "#04080e",
+          wash1: [38, 128, 178],
+          wash2: [124, 45, 118],
+          reffWash: [56, 189, 248],
+          accent: "#38bdf8",
+          accent2: "#f472b6",
+          reffGlow: "#fbbf24",
+          kw: "#ff6ec7", fn: "#5eead4", method: "#38bdf8", varC: "#fde047", param: "#fdba74", str: "#a3e635", cmt: "#f472b6",
+          fxType: "bokeh",
+          pColors: ["56,189,248", "94,234,212", "244,114,182"],
+        },
+        "rainy-galau": {
+          bg: "#040710",
+          wash1: [34, 72, 138],
+          wash2: [78, 48, 126],
+          reffWash: [96, 165, 250],
+          accent: "#60a5fa",
+          accent2: "#a78bfa",
+          reffGlow: "#fcd34d",
+          kw: "#c084fc", fn: "#67e8f9", method: "#60a5fa", varC: "#fde68a", param: "#fda4af", str: "#93c5fd", cmt: "#e879f9",
+          fxType: "rain",
+          pColors: ["147,197,253", "196,181,253", "253,230,138"],
+        },
+        "warm-golden": {
+          bg: "#0b0705",
+          wash1: [168, 92, 34],
+          wash2: [136, 48, 62],
+          reffWash: [245, 158, 11],
+          accent: "#f59e0b",
+          accent2: "#fb7185",
+          reffGlow: "#fde047",
+          kw: "#fb7185", fn: "#fcd34d", method: "#fb923c", varC: "#fef08a", param: "#fdba74", str: "#bef264", cmt: "#fda4af",
+          fxType: "embers",
+          pColors: ["251,191,36", "251,146,60", "253,164,175"],
+        },
+        "crimson-drama": {
+          bg: "#090306",
+          wash1: [158, 22, 54],
+          wash2: [92, 18, 72],
+          reffWash: [244, 63, 94],
+          accent: "#fb7185",
+          accent2: "#f97316",
+          reffGlow: "#facc15",
+          kw: "#f43f5e", fn: "#fda4af", method: "#fb923c", varC: "#fde047", param: "#fecdd3", str: "#fdba74", cmt: "#f472b6",
+          fxType: "sparks",
+          pColors: ["244,63,94", "251,146,60", "250,204,21"],
+        },
+        "dreamy-aurora": {
+          bg: "#030912",
+          wash1: [20, 148, 138],
+          wash2: [108, 68, 188],
+          reffWash: [45, 212, 191],
+          accent: "#2dd4bf",
+          accent2: "#a78bfa",
+          reffGlow: "#67e8f9",
+          kw: "#c4b5fd", fn: "#5eead4", method: "#38bdf8", varC: "#a5f3fc", param: "#f9a8d4", str: "#86efac", cmt: "#d8b4fe",
+          fxType: "aurora",
+          pColors: ["45,212,191", "167,139,250", "103,232,249"],
+        },
+        "cyber-hyper": {
+          bg: "#05020d",
+          wash1: [0, 186, 178],
+          wash2: [198, 28, 128],
+          reffWash: [0, 245, 212],
+          accent: "#00f5d4",
+          accent2: "#ff2a85",
+          reffGlow: "#fde047",
+          kw: "#ff2a85", fn: "#00f5d4", method: "#38bdf8", varC: "#fde047", param: "#c084fc", str: "#4ade80", cmt: "#ff71ce",
+          fxType: "cyber",
+          pColors: ["0,245,212", "255,42,133", "253,224,71"],
+        },
+      };
+
+      const IDE_THEMES = {
+        "oled-midnight": {
+          mode: "dark",
+          chrome: null, // uses default OLED root vars + full Dynamic Mood Morphing
+          syntaxLock: false,
+        },
+        "dracula-pro": {
+          mode: "dark",
+          syntaxLock: true,
+          chrome: {
+            bg: "#161722", ideBg1: "#282a36", ideBg2: "#232530", ideBg3: "#1e1f29",
+            sidebar: "rgba(33, 34, 44, 0.92)", topbar: "rgba(30, 31, 41, 0.96)",
+            tabsBg: "rgba(33, 34, 44, 0.92)", tabActive: "#282a36",
+            termBg: "rgba(25, 26, 33, 0.96)", sbBg: "#191a21",
+            pillBg: "rgba(68, 71, 90, 0.55)", panelBg: "rgba(33, 34, 44, 0.97)",
+            border: "rgba(189, 147, 249, 0.22)", radius: "16px",
+            text: "#f8f8f2", textStrong: "#ffffff", muted: "rgba(189, 147, 249, 0.65)",
+            letterbox: "#12131c",
+            accent: "#bd93f9", accent2: "#ff79c6", reffGlow: "#ffb86c",
+            kw: "#ff79c6", fn: "#50fa7b", method: "#8be9fd", varC: "#f8f8f2", param: "#ffb86c", str: "#f1fa8c", cmt: "#9aa5ce", punc: "#ff79c6",
+            wash1: [118, 72, 186], wash2: [188, 62, 134], reffWash: [189, 147, 249],
+          },
+        },
+        "catppuccin-mocha": {
+          mode: "dark",
+          syntaxLock: true,
+          chrome: {
+            bg: "#11111b", ideBg1: "#1e1e2e", ideBg2: "#1a1a28", ideBg3: "#181825",
+            sidebar: "rgba(24, 24, 37, 0.92)", topbar: "rgba(17, 17, 27, 0.95)",
+            tabsBg: "rgba(24, 24, 37, 0.90)", tabActive: "#1e1e2e",
+            termBg: "rgba(17, 17, 27, 0.96)", sbBg: "#11111b",
+            pillBg: "rgba(49, 50, 68, 0.72)", panelBg: "rgba(24, 24, 37, 0.97)",
+            border: "rgba(203, 166, 247, 0.20)", radius: "18px",
+            text: "#cdd6f4", textStrong: "#f5e0dc", muted: "rgba(166, 173, 200, 0.68)",
+            letterbox: "#0d0d16",
+            accent: "#cba6f7", accent2: "#f5c2e7", reffGlow: "#fab387",
+            kw: "#cba6f7", fn: "#89b4fa", method: "#94e2d5", varC: "#f5e0dc", param: "#f38ba8", str: "#a6e3a1", cmt: "#9399b2", punc: "#f9e2af",
+            wash1: [137, 108, 198], wash2: [186, 102, 146], reffWash: [250, 179, 135],
+          },
+        },
+        "tokyo-night": {
+          mode: "dark",
+          syntaxLock: true,
+          chrome: {
+            bg: "#0f1018", ideBg1: "#1a1b26", ideBg2: "#161722", ideBg3: "#13141d",
+            sidebar: "rgba(22, 22, 30, 0.92)", topbar: "rgba(19, 20, 29, 0.96)",
+            tabsBg: "rgba(22, 22, 30, 0.90)", tabActive: "#1a1b26",
+            termBg: "rgba(17, 18, 26, 0.96)", sbBg: "#13141d",
+            pillBg: "rgba(41, 46, 66, 0.72)", panelBg: "rgba(22, 22, 30, 0.97)",
+            border: "rgba(122, 162, 247, 0.22)", radius: "15px",
+            text: "#c0caf5", textStrong: "#e0e8ff", muted: "rgba(138, 152, 198, 0.65)",
+            letterbox: "#0a0b12",
+            accent: "#7aa2f7", accent2: "#bb9af7", reffGlow: "#7dcfff",
+            kw: "#bb9af7", fn: "#7aa2f7", method: "#7dcfff", varC: "#c0caf5", param: "#ff9e64", str: "#9ece6a", cmt: "#7885b8", punc: "#89ddff",
+            wash1: [62, 108, 198], wash2: [122, 74, 196], reffWash: [125, 207, 255],
+          },
+        },
+        "monokai-warm": {
+          mode: "dark",
+          syntaxLock: true,
+          chrome: {
+            bg: "#19171a", ideBg1: "#2d2a2e", ideBg2: "#262327", ideBg3: "#221f22",
+            sidebar: "rgba(34, 31, 34, 0.94)", topbar: "rgba(29, 26, 29, 0.96)",
+            tabsBg: "rgba(34, 31, 34, 0.92)", tabActive: "#2d2a2e",
+            termBg: "rgba(25, 23, 26, 0.96)", sbBg: "#1d1a1d",
+            pillBg: "rgba(64, 62, 65, 0.72)", panelBg: "rgba(34, 31, 34, 0.97)",
+            border: "rgba(255, 216, 102, 0.20)", radius: "14px",
+            text: "#fcfcfa", textStrong: "#ffffff", muted: "rgba(193, 192, 192, 0.65)",
+            letterbox: "#141215",
+            accent: "#ffd866", accent2: "#ff6188", reffGlow: "#fc9867",
+            kw: "#ff6188", fn: "#a9dc76", method: "#78dce8", varC: "#fcfcfa", param: "#fc9867", str: "#ffd866", cmt: "#939293", punc: "#ab9df2",
+            wash1: [176, 108, 44], wash2: [164, 52, 86], reffWash: [255, 216, 102],
+          },
+        },
+        "nord-frost": {
+          mode: "dark",
+          syntaxLock: true,
+          chrome: {
+            bg: "#1b2029", ideBg1: "#2e3440", ideBg2: "#292f3a", ideBg3: "#242933",
+            sidebar: "rgba(36, 41, 51, 0.94)", topbar: "rgba(33, 38, 48, 0.96)",
+            tabsBg: "rgba(36, 41, 51, 0.92)", tabActive: "#2e3440",
+            termBg: "rgba(30, 35, 44, 0.96)", sbBg: "#242933",
+            pillBg: "rgba(67, 76, 94, 0.72)", panelBg: "rgba(36, 41, 51, 0.97)",
+            border: "rgba(136, 192, 208, 0.22)", radius: "15px",
+            text: "#eceff4", textStrong: "#ffffff", muted: "rgba(216, 222, 233, 0.62)",
+            letterbox: "#161a22",
+            accent: "#88c0d0", accent2: "#81a1c1", reffGlow: "#ebcb8b",
+            kw: "#81a1c1", fn: "#88c0d0", method: "#8fbcbb", varC: "#eceff4", param: "#d08770", str: "#a3be8c", cmt: "#7b88a1", punc: "#ebcb8b",
+            wash1: [68, 128, 152], wash2: [72, 92, 138], reffWash: [136, 192, 208],
+          },
+        },
+        "github-light": {
+          mode: "light",
+          syntaxLock: true,
+          chrome: {
+            bg: "#e9eff6", ideBg1: "#ffffff", ideBg2: "#fafbfd", ideBg3: "#f4f7fb",
+            sidebar: "rgba(246, 248, 250, 0.96)", topbar: "rgba(246, 248, 250, 0.98)",
+            tabsBg: "rgba(240, 244, 248, 0.96)", tabActive: "#ffffff",
+            termBg: "rgba(246, 248, 250, 0.98)", sbBg: "#eef2f6",
+            pillBg: "rgba(226, 232, 240, 0.78)", panelBg: "rgba(255, 255, 255, 0.98)",
+            border: "rgba(15, 23, 42, 0.13)", radius: "18px",
+            text: "#1f2328", textStrong: "#0f172a", muted: "rgba(87, 96, 106, 0.82)",
+            letterbox: "#dde5ef",
+            accent: "#0969da", accent2: "#8250df", reffGlow: "#bf8700",
+            kw: "#cf222e", fn: "#8250df", method: "#0550ae", varC: "#1f2328", param: "#953800", str: "#0a3069", cmt: "#6e7781", punc: "#57606a",
+            wash1: [120, 178, 244], wash2: [188, 152, 242], reffWash: [245, 192, 72],
+          },
+        },
+        "cyber-terminal": {
+          mode: "crt",
+          syntaxLock: true,
+          chrome: {
+            bg: "#020503", ideBg1: "#050b07", ideBg2: "#030805", ideBg3: "#020503",
+            sidebar: "rgba(3, 9, 5, 0.96)", topbar: "rgba(2, 7, 4, 0.98)",
+            tabsBg: "rgba(3, 10, 6, 0.95)", tabActive: "#07140c",
+            termBg: "rgba(2, 6, 3, 0.98)", sbBg: "#020603",
+            pillBg: "rgba(0, 255, 156, 0.08)", panelBg: "rgba(4, 12, 7, 0.98)",
+            border: "rgba(0, 255, 156, 0.28)", radius: "4px",
+            text: "#c8ffe5", textStrong: "#ffffff", muted: "rgba(0, 255, 156, 0.56)",
+            letterbox: "#010302",
+            accent: "#00ff9c", accent2: "#22d3ee", reffGlow: "#facc15",
+            kw: "#00ff9c", fn: "#38f8ff", method: "#4ade80", varC: "#e2ffe9", param: "#facc15", str: "#86efac", cmt: "#34d399", punc: "#22c55e",
+            wash1: [0, 178, 106], wash2: [0, 118, 146], reffWash: [0, 255, 156],
+          },
+        },
+      };
+
+      const PULSE_PRESETS = {
+        off:     { kind: "off",     scaleBase: 0.0,   scaleStr: 0.0,   bright: 0.0,  sat: 0.0,  flash: 0.0,  bloom: 0.0,  shimmer: 0.0,  kickGate: false },
+        breathe: { kind: "breathe", scaleBase: 0.0,   scaleStr: 0.0,   bright: 0.09, sat: 0.14, flash: 0.0,  bloom: 0.26, shimmer: 0.06, kickGate: false },
+        shimmer: { kind: "shimmer", scaleBase: 0.008, scaleStr: 0.006, bright: 0.11, sat: 0.17, flash: 0.09, bloom: 0.20, shimmer: 0.34, kickGate: false },
+        subtle:  { kind: "dug",     scaleBase: 0.036, scaleStr: 0.018, bright: 0.08, sat: 0.10, flash: 0.18, bloom: 0.10, shimmer: 0.08, kickGate: true  },
+        medium:  { kind: "dug",     scaleBase: 0.068, scaleStr: 0.030, bright: 0.13, sat: 0.16, flash: 0.28, bloom: 0.12, shimmer: 0.10, kickGate: true  },
+        strong:  { kind: "dug",     scaleBase: 0.110, scaleStr: 0.045, bright: 0.18, sat: 0.24, flash: 0.40, bloom: 0.15, shimmer: 0.12, kickGate: true  },
+      };
+
+      const RIG_W = 1320;
+      const RIG_H = 1380;
+      const ROW_H = 41;
+      const VISIBLE_ROWS = 21; // Editor viewport holds ~21 visible lines comfortably before scrolling
+
+      let cfg = null;
+      let atmo = ATMOSPHERES["midnight-neon"];
+      let activeThemeKey = "oled-midnight";
+      let activeThemeObj = IDE_THEMES["oled-midnight"];
+      let LINES = [];
+      let EVENTS = [];
+      let GLOBAL_HERO_WORDS = [];
+      let MOOD_TIMELINE = [];
+      let TERM_STEPS = [];
+      let beatEvents = [];
+      let beatPeriod = 0.5;
+      let firstBeatT = 0;
+      let clipStart = 0;
+      let clipEnd = 30;
+      let outroStart = 26;
+      let motionCfg = {
+        theme: "oled-midnight",
+        atmosphere: "midnight-neon",
+        dynamic_mood: true,
+        section_moods: null,
+        particles: false,
+        beat_pulse_mode: "auto",
+        camera_sweep_deg: 11.5,
+        verse_zoom: 1.48,
+        reff_zoom: 1.82,
+        climax_zoom: 1.94,
+        dof_blur: true,
+        glass_reflection: true,
+        reff_letterbox: true,
+        chorus_ramp_sec: 4.0,
+      };
+      let camBake = null;
+      let lastEditorKey = "";
+      let lastTermKey = "";
+      let lastMoodCssKey = "";
+      let lastActiveTabFile = "";
+      let lastMinimapActiveIdx = -1;
+      let mountedVisEventId = "";
+      let visSlideEls = [];
+      let visBgSlideEls = [];
+
+      const DEFAULT_MOOD_ARCS = {
+        "dreamy-aurora": { intro: "rainy-galau", verse: "rainy-galau", pre: "midnight-neon", reff: "dreamy-aurora", climax: "warm-golden", break: "rainy-galau", outro: "dreamy-aurora" },
+        "midnight-neon": { intro: "rainy-galau", verse: "midnight-neon", pre: "dreamy-aurora", reff: "midnight-neon", climax: "crimson-drama", break: "rainy-galau", outro: "midnight-neon" },
+        "rainy-galau":   { intro: "rainy-galau", verse: "rainy-galau", pre: "midnight-neon", reff: "warm-golden", climax: "crimson-drama", break: "rainy-galau", outro: "warm-golden" },
+        "warm-golden":   { intro: "midnight-neon", verse: "warm-golden", pre: "warm-golden", reff: "warm-golden", climax: "crimson-drama", break: "dreamy-aurora", outro: "warm-golden" },
+        "crimson-drama": { intro: "rainy-galau", verse: "midnight-neon", pre: "crimson-drama", reff: "crimson-drama", climax: "warm-golden", break: "rainy-galau", outro: "crimson-drama" },
+        "cyber-hyper":   { intro: "midnight-neon", verse: "dreamy-aurora", pre: "cyber-hyper", reff: "cyber-hyper", climax: "crimson-drama", break: "dreamy-aurora", outro: "cyber-hyper" },
+      };
+
+      const particles = Array.from({ length: 72 }, (_, i) => ({
+        x: ((i * 197 + 41) % 1000) / 1000,
+        y: ((i * 113 + 73) % 1000) / 1000,
+        depth: 0.42 + ((i * 37) % 100) / 95, // 0.42 (far bg) .. 1.47 (foreground lens bokeh)
+        r: 1.4 + (i % 4) * 1.4,
+        len: 28 + (i % 6) * 14,
+        speed: 0.014 + (i % 6) * 0.008,
+        cIdx: i % 3,
+        alpha: 0.12 + (i % 5) * 0.05,
+      }));
+
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const lerp = (a, b, u) => a + (b - a) * clamp01(u);
+      const easeInOutCubic = (x) => {
+        const u = clamp01(x);
+        return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      };
+      const easeOutCubic = (x) => 1 - Math.pow(1 - clamp01(x), 3);
+
+      function esc(s) {
+        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function hexToRgb(hex) {
+        const h = String(hex || "#05090f").replace("#", "");
+        const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
+        const n = parseInt(full, 16) || 0;
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+
+      function rgbToHex(r, g, b) {
+        const c = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0");
+        return `#${c(r)}${c(g)}${c(b)}`;
+      }
+
+      function lerpHex(h1, h2, u) {
+        const a = hexToRgb(h1), b = hexToRgb(h2);
+        return rgbToHex(lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u));
+      }
+
+      function lerpRgbArr(a, b, u) {
+        return [Math.round(lerp(a[0], b[0], u)), Math.round(lerp(a[1], b[1], u)), Math.round(lerp(a[2], b[2], u))];
+      }
+
+      function lerpRgbStr(s1, s2, u) {
+        const a = s1.split(",").map(Number);
+        const b = s2.split(",").map(Number);
+        return `${Math.round(lerp(a[0], b[0], u))},${Math.round(lerp(a[1], b[1], u))},${Math.round(lerp(a[2], b[2], u))}`;
+      }
+
+      function blendAtmospheres(a, b, u) {
+        if (!b || a === b || u <= 0.001) return { ...a, prevFxType: a.fxType, blendU: 1 };
+        if (u >= 0.999) return { ...b, prevFxType: b.fxType, blendU: 1 };
+        return {
+          bg: lerpHex(a.bg, b.bg, u),
+          wash1: lerpRgbArr(a.wash1, b.wash1, u),
+          wash2: lerpRgbArr(a.wash2, b.wash2, u),
+          reffWash: lerpRgbArr(a.reffWash, b.reffWash, u),
+          accent: lerpHex(a.accent, b.accent, u),
+          accent2: lerpHex(a.accent2, b.accent2, u),
+          reffGlow: lerpHex(a.reffGlow, b.reffGlow, u),
+          kw: lerpHex(a.kw, b.kw, u),
+          fn: lerpHex(a.fn, b.fn, u),
+          method: lerpHex(a.method, b.method, u),
+          varC: lerpHex(a.varC, b.varC, u),
+          param: lerpHex(a.param, b.param, u),
+          str: lerpHex(a.str, b.str, u),
+          cmt: lerpHex(a.cmt, b.cmt, u),
+          fxType: b.fxType,
+          prevFxType: a.fxType,
+          blendU: u,
+          pColors: [0, 1, 2].map((idx) => lerpRgbStr(a.pColors[idx], b.pColors[idx], u)),
+        };
+      }
+
+      function buildMoodTimeline() {
+        const baseKey = ATMOSPHERES[motionCfg.atmosphere] ? motionCfg.atmosphere : "midnight-neon";
+        if (motionCfg.dynamic_mood === false) {
+          MOOD_TIMELINE = [{ t: clipStart - 10, key: baseKey }];
+          return;
+        }
+        const arc = { ...(DEFAULT_MOOD_ARCS[baseKey] || {}), ...(motionCfg.section_moods || {}) };
+        const roleToMood = (role, explicitMood) => {
+          if (explicitMood && ATMOSPHERES[explicitMood]) return explicitMood;
+          const r = String(role || "verse").toLowerCase();
+          const mapped = arc[r] || (r === "chorus" ? arc.reff : null) || baseKey;
+          return ATMOSPHERES[mapped] ? mapped : baseKey;
+        };
+        const tl = [];
+        for (const ln of LINES) {
+          if (ln.blank) continue;
+          const mk = roleToMood(ln.role, ln.mood);
+          if (!tl.length || tl[tl.length - 1].key !== mk) {
+            tl.push({ t: ln.start, key: mk });
+          }
+        }
+        const outroMood = roleToMood("outro", arc.outro);
+        if (tl.length && tl[tl.length - 1].key !== outroMood) {
+          tl.push({ t: outroStart, key: outroMood });
+        }
+        MOOD_TIMELINE = tl.length ? tl : [{ t: clipStart - 10, key: baseKey }];
+      }
+
+      function sampleDynamicAtmosphere(t) {
+        if (!MOOD_TIMELINE.length) return { ...atmo, prevFxType: atmo.fxType, blendU: 1 };
+        let idx = 0;
+        for (let i = 0; i < MOOD_TIMELINE.length; i++) {
+          if (MOOD_TIMELINE[i].t <= t) idx = i;
+        }
+        const cur = MOOD_TIMELINE[idx];
+        const prev = idx > 0 ? MOOD_TIMELINE[idx - 1] : cur;
+        const a = ATMOSPHERES[prev.key] || atmo;
+        const b = ATMOSPHERES[cur.key] || atmo;
+        const morphSec = Number(motionCfg.mood_morph_sec ?? 1.4);
+        const u = idx === 0 ? 1 : easeInOutCubic((t - cur.t) / Math.max(0.25, morphSec));
+        return blendAtmospheres(a, b, u);
+      }
+
+      function applyThemeChrome(themeKey) {
+        activeThemeKey = IDE_THEMES[themeKey] ? themeKey : "oled-midnight";
+        activeThemeObj = IDE_THEMES[activeThemeKey];
+        document.body.classList.toggle("theme-light", activeThemeObj.mode === "light");
+        document.body.classList.toggle("theme-crt", activeThemeObj.mode === "crt");
+        const c = activeThemeObj.chrome;
+        if (!c) return;
+        const r = document.documentElement;
+        r.style.setProperty("--bg", c.bg);
+        r.style.setProperty("--ide-bg-1", c.ideBg1);
+        r.style.setProperty("--ide-bg-2", c.ideBg2);
+        r.style.setProperty("--ide-bg-3", c.ideBg3);
+        r.style.setProperty("--ide-sidebar", c.sidebar);
+        r.style.setProperty("--ide-topbar", c.topbar);
+        r.style.setProperty("--ide-tabs-bg", c.tabsBg);
+        r.style.setProperty("--ide-tab-active", c.tabActive);
+        r.style.setProperty("--ide-term-bg", c.termBg);
+        r.style.setProperty("--ide-sb-bg", c.sbBg);
+        r.style.setProperty("--ide-pill-bg", c.pillBg);
+        r.style.setProperty("--ide-panel-bg", c.panelBg);
+        r.style.setProperty("--ide-border", c.border);
+        r.style.setProperty("--ide-radius", c.radius);
+        r.style.setProperty("--text", c.text);
+        r.style.setProperty("--text-strong", c.textStrong);
+        r.style.setProperty("--muted", c.muted);
+        r.style.setProperty("--letterbox-bg", c.letterbox);
+        r.style.setProperty("--accent", c.accent);
+        r.style.setProperty("--accent2", c.accent2);
+        r.style.setProperty("--reff-glow", c.reffGlow);
+        r.style.setProperty("--kw", c.kw);
+        r.style.setProperty("--fn", c.fn);
+        r.style.setProperty("--method", c.method);
+        r.style.setProperty("--var", c.varC);
+        r.style.setProperty("--param", c.param);
+        r.style.setProperty("--str", c.str);
+        r.style.setProperty("--num", c.fn);
+        r.style.setProperty("--cmt", c.cmt);
+        r.style.setProperty("--punc", c.punc);
+      }
+
+      function applyAtmosphereVars(a) {
+        if (activeThemeObj && activeThemeObj.syntaxLock && activeThemeObj.chrome) {
+          // Preserve authentic IDE theme palette (e.g. Dracula, Catppuccin, GitHub Light, Cyber CRT)
+          return;
+        }
+        const key = `${a.bg}|${a.accent}|${a.reffGlow}|${a.kw}`;
+        if (key === lastMoodCssKey) return;
+        lastMoodCssKey = key;
+        const r = document.documentElement;
+        r.style.setProperty("--bg", a.bg);
+        r.style.setProperty("--accent", a.accent);
+        r.style.setProperty("--accent2", a.accent2);
+        r.style.setProperty("--reff-glow", a.reffGlow);
+        r.style.setProperty("--kw", a.kw);
+        r.style.setProperty("--fn", a.fn);
+        r.style.setProperty("--method", a.method);
+        r.style.setProperty("--var", a.varC);
+        r.style.setProperty("--param", a.param);
+        r.style.setProperty("--str", a.str);
+        r.style.setProperty("--num", a.fn);
+        r.style.setProperty("--cmt", a.cmt);
+      }
+
+      const KEYWORDS = new Set([
+        "async", "function", "let", "const", "var", "await", "if", "else", "return",
+        "while", "for", "of", "in", "try", "catch", "throw", "new", "yield", "import",
+        "from", "export", "type", "interface", "true", "false", "null", "=>",
+      ]);
+
+      function isHeroToken(tok, heroSet) {
+        if (!heroSet || !heroSet.size) return false;
+        const clean = tok.replace(/^["'.]+|["']+$/g, "").toLowerCase();
+        if (!clean) return false;
+        if (heroSet.has(clean)) return true;
+        for (const hw of heroSet) {
+          if (hw.length >= 3 && clean.includes(hw)) return true;
+        }
+        return false;
+      }
+
+      function highlightTS(raw, errWord, heroSet) {
+        if (!raw) return "";
+        if (raw.trimStart().startsWith("//")) {
+          return `<span class="s-cmt">${esc(raw)}</span>`;
+        }
+        const re = /(=>|"[^"]*"?|'[^']*'?|\.[a-zA-Z_][a-zA-Z0-9_]*|\b\d+(?:\.\d+)?\b|\b[a-zA-Z_][a-zA-Z0-9_]*\b|[(){};,:!+\-*/=<>?]+)/g;
+        let out = "";
+        let last = 0;
+        let m;
+        while ((m = re.exec(raw)) !== null) {
+          if (m.index > last) out += esc(raw.slice(last, m.index));
+          const tok = m[0];
+          const sq = errWord && tok === String(errWord) ? " err-squiggle" : "";
+          const hw = !sq && isHeroToken(tok, heroSet) ? " hero-word" : "";
+
+          if (tok.startsWith('"') || tok.startsWith("'")) {
+            out += `<span class="s-str${sq}${hw}">${esc(tok)}</span>`;
+          } else if (tok.startsWith(".")) {
+            const prop = tok.slice(1);
+            const psq = errWord && prop === String(errWord) ? " err-squiggle" : "";
+            const phw = !psq && isHeroToken(prop, heroSet) ? " hero-word" : "";
+            out += `<span class="s-punc">.</span><span class="s-method${psq}${phw}">${esc(prop)}</span>`;
+          } else if (/^\d/.test(tok)) {
+            out += `<span class="s-num${sq}${hw}">${esc(tok)}</span>`;
+          } else if (KEYWORDS.has(tok)) {
+            out += `<span class="s-kw${sq}">${esc(tok)}</span>`;
+          } else if (/^[A-Z][a-zA-Z0-9_]*$/.test(tok)) {
+            out += `<span class="s-param${sq}${hw}">${esc(tok)}</span>`;
+          } else if (/^[a-zA-Z_]/.test(tok)) {
+            const ahead = raw.slice(re.lastIndex).trimStart();
+            const behind = raw.slice(0, m.index).trimEnd();
+            let cls = "s-var";
+            if (ahead.startsWith("(")) cls = "s-fn";
+            else if (behind.endsWith("(") || behind.endsWith(",") || behind.endsWith(":")) cls = "s-param";
+            out += `<span class="${cls}${sq}${hw}">${esc(tok)}</span>`;
+          } else {
+            out += `<span class="s-punc">${esc(tok)}</span>`;
+          }
+          last = re.lastIndex;
+        }
+        if (last < raw.length) out += esc(raw.slice(last));
+        return out;
+      }
+
+      function getAudioSample(t) {
+        const env = (cfg && cfg.audio_analysis && cfg.audio_analysis.energy_envelope) || [];
+        if (!env.length) return { e: 0.5, b: 0.45 };
+        if (t <= env[0].t) return { e: env[0].e, b: env[0].b ?? env[0].e };
+        const lastIdx = env.length - 1;
+        if (t >= env[lastIdx].t) return { e: env[lastIdx].e, b: env[lastIdx].b ?? env[lastIdx].e };
+        let lo = 0, hi = lastIdx;
+        while (lo < hi - 1) {
+          const mid = (lo + hi) >> 1;
+          if (env[mid].t <= t) lo = mid; else hi = mid;
+        }
+        const a = env[lo], c = env[hi];
+        const frac = (t - a.t) / Math.max(1e-5, c.t - a.t);
+        return { e: lerp(a.e, c.e, frac), b: lerp(a.b ?? a.e, c.b ?? c.e, frac) };
+      }
+
+      function getBeatImpulse(t) {
+        if (!beatEvents.length) return { punch: 0, strength: 0.5, phase: (t - clipStart) / beatPeriod };
+        let lo = 0, hi = beatEvents.length - 1;
+        while (lo < hi) {
+          const mid = (lo + hi + 1) >> 1;
+          if (beatEvents[mid].t <= t) lo = mid; else hi = mid - 1;
+        }
+        const ev = beatEvents[lo];
+        const dt = t - ev.t;
+        const phase = (t - firstBeatT) / beatPeriod;
+        if (dt < 0 || dt > beatPeriod * 1.1) {
+          return { punch: 0, kickPunch: 0, kickGate: 0, strength: ev.s, phase };
+        }
+        const attack = clamp01(dt / 0.032);
+        const attackSmooth = attack * (2 - attack);
+        const decay = Math.exp(-dt * 9.5);
+        const normS = clamp01((ev.s - 0.20) / 0.55);
+        const effS = 0.58 + 0.42 * normS;
+        const barBoost = (ev.idx % 4 === 0) ? 1.16 : (ev.idx % 2 === 0 ? 1.04 : 0.92);
+        const punch = clamp01(attackSmooth * decay * effS * barBoost);
+        // Gate bass "dug" by real sub-bass kick score `k` (backward-compatible if `k` absent)
+        const kickRaw = (typeof ev.k === "number") ? ev.k : 0.85;
+        const kickGate = clamp01((kickRaw - 0.18) / 0.42);
+        const kickPunch = clamp01(punch * kickGate);
+        return { punch, kickPunch, kickGate, strength: effS, phase };
+      }
+
+      // Compute smooth section drama factor [0..1] from explicit line roles, highlight_ranges, or auto_reff
+      function getReffDrama(t, activeLine) {
+        let target = 0.15;
+        let label = "VERSE";
+        const role = (activeLine && activeLine.role) ? String(activeLine.role).toLowerCase() : "";
+        if (activeLine && (activeLine.highlight || role === "reff" || role === "chorus")) {
+          target = 0.88;
+          label = "REFF";
+        } else if (role === "climax" || (activeLine && activeLine.climax)) {
+          target = 1.0;
+          label = "CLIMAX";
+        } else if (role === "pre" || role === "pre_chorus") {
+          target = 0.45;
+          label = "BUILD";
+        } else if (role === "break" || role === "instrumental") {
+          target = 0.35;
+          label = "BREAK";
+        } else if (role === "intro") {
+          target = 0.10;
+          label = "INTRO";
+        } else {
+          // Check explicit highlight_ranges or auto-detected reff window
+          const ranges = (cfg && cfg.highlight_ranges) || [];
+          let matched = false;
+          for (const rg of ranges) {
+            if (t >= rg.start && t <= rg.end) {
+              target = rg.climax ? 1.0 : 0.88;
+              label = (rg.label || "REFF").toUpperCase();
+              matched = true;
+              break;
+            }
+          }
+          if (!matched && cfg && cfg.audio_analysis && cfg.audio_analysis.auto_reff) {
+            const ar = cfg.audio_analysis.auto_reff;
+            if (t >= ar.start && t <= ar.end) {
+              target = 0.82;
+              label = "REFF";
+            }
+          }
+        }
+        return { target, label };
+      }
+
+      // Compute continuous target camera + virtual editor scroll (supports full-song 60+ lines!)
+      function computeCameraTarget(t, vw, vh) {
+        let activeIdx = 0;
+        for (let i = 0; i < LINES.length; i++) {
+          if (!LINES[i].blank && LINES[i].start <= t) activeIdx = i;
+        }
+        const line = LINES[activeIdx] || { start: clipStart, end: clipStart + 1, text: "" };
+        const dramaInfo = getReffDrama(t, line);
+
+        let charFloat = 0;
+        let isDiagFocus = false;
+        if (line.errText) {
+          if (t < line.errAt) {
+            const p = clamp01((t - line.start) / Math.max(0.15, line.errAt - line.start));
+            charFloat = line.errText.length * p;
+            if (t >= line.errAt - 0.48) isDiagFocus = true;
+          } else if (t < line.fixAt) {
+            charFloat = line.errCaretCol ?? (line.errText.length - 2);
+            isDiagFocus = true;
+          } else {
+            charFloat = line.text.length;
+            isDiagFocus = t <= line.fixAt + 0.85;
+          }
+        }
+        let isSuggestOpen = false;
+        if (line.suggest && t >= line.suggest.at - 0.30 && t < line.suggest.acceptAt) {
+          isSuggestOpen = true;
+        }
+        if (line.diff && t < line.diff.replaceAt) {
+          const p = clamp01((t - line.start) / Math.max(0.15, line.diff.strikeAt - line.start));
+          charFloat = line.diff.oldText.length * p;
+          if (t >= line.diff.strikeAt - 0.45) isDiagFocus = true;
+        } else if (line.diff && t >= line.diff.replaceAt) {
+          const p = clamp01((t - line.diff.replaceAt) / Math.max(0.15, line.end - line.diff.replaceAt));
+          charFloat = line.text.length * p;
+        } else if (!line.errText) {
+          const p = clamp01((t - line.start) / Math.max(0.15, line.end - line.start));
+          charFloat = line.text.length * p;
+        }
+
+        // Virtual editor scroll: keep active row around row slot 10 when song exceeds ~12 lines
+        const maxScroll = Math.max(0, (LINES.length - VISIBLE_ROWS + 1) * ROW_H);
+        const outroProg = t >= outroStart ? easeInOutCubic((t - outroStart) / 2.3) : 0;
+        const desiredScroll = Math.max(0, Math.min(maxScroll, (activeIdx - 10) * ROW_H));
+        const targetScroll = lerp(desiredScroll, maxScroll, outroProg);
+
+        // Visual Y inside the fixed 1380px IDE window after virtual scrolling
+        // Cinema-Center Framing: anchor X near the active line's reading sweet spot with a gentle +-54px reading drift
+        // instead of chasing raw caretX across 550px (eliminates jarring typewriter right->left jumps on every line break!)
+        const activeStr = (line.errText && t < line.fixAt)
+          ? line.errText
+          : ((line.diff && t < line.diff.replaceAt) ? line.diff.oldText : (line.text || ""));
+        const lineLen = Math.max(8, Math.min(44, activeStr.length || 12));
+        const lineCenterX = Math.max(465, Math.min(585, 313 + lineLen * 12.6 * 0.44));
+        const readingDrift = Math.max(-54, Math.min(54, (charFloat - lineLen * 0.46) * 2.6));
+        let focusX = lineCenterX + readingDrift;
+        let focusY = 140 + activeIdx * ROW_H - targetScroll + 20.5;
+
+        // Predictive Lookahead: 0.34s before the next non-blank line begins, smoothly glide 38% toward the next line
+        let nextIdx = -1;
+        for (let k = activeIdx + 1; k < LINES.length; k++) {
+          if (!LINES[k].blank) { nextIdx = k; break; }
+        }
+        if (nextIdx >= 0 && outroProg <= 0.01) {
+          const nextLn = LINES[nextIdx];
+          const dtToNext = nextLn.start - t;
+          if (dtToNext > 0 && dtToNext < 0.34) {
+            const lookU = easeInOutCubic(1 - dtToNext / 0.34) * 0.38;
+            const nextLen = Math.max(8, Math.min(44, (nextLn.text || "").length || 12));
+            const nextCenterX = Math.max(465, Math.min(585, 313 + nextLen * 12.6 * 0.44)) - 22;
+            const nextScroll = Math.max(0, Math.min(maxScroll, (nextIdx - 10) * ROW_H));
+            const nextY = 140 + nextIdx * ROW_H - nextScroll + 20.5;
+            focusX = lerp(focusX, nextCenterX, lookU);
+            focusY = lerp(focusY, nextY, lookU);
+          }
+        }
+
+        const introProg = easeInOutCubic((t - clipStart) / 2.4);
+        const beatPos = (t - firstBeatT) / beatPeriod;
+        const barAngle = beatPos * (Math.PI / 4);
+        const halfBarAngle = beatPos * (Math.PI / 2);
+
+        // Per-section camera choreography (calm verse pan, rising pre-chorus tilt, bridge wide-breath, reff/climax hero macro)
+        const baseSweep = Number(motionCfg.camera_sweep_deg ?? 11.5);
+        const isBuild = dramaInfo.label === "BUILD";
+        const isBreak = dramaInfo.label === "BREAK";
+        const isClimax = dramaInfo.label === "CLIMAX";
+        const isReff = dramaInfo.label === "REFF";
+        const sweepMult = isBreak ? 0.55 : (isClimax ? 1.18 : (isReff ? 1.08 : (isBuild ? 0.90 : 0.76)));
+        const sweepDeg = baseSweep * sweepMult;
+
+        const isLiftActive = Boolean(line.lift && t >= line.lift.at && t <= line.lift.end);
+        const isVisualCardOpen = EVENTS.some((ev) => ev.type === "visual_sequence" && ev.mode === "card" && t >= ev.at && t <= ev.end);
+        const termBurst = EVENTS.find((ev) => ev.type === "terminal_burst" && ev.focus_camera !== false && t >= ev.at && t <= ev.end);
+
+        const diagShift = isDiagFocus ? Math.max(135, (313 + lineLen * 12.6 + 60) - focusX) : 0;
+        let tx = focusX + (isDiagFocus ? diagShift : (isSuggestOpen ? 18 : (isLiftActive ? -14 : 0))) + Math.sin(barAngle) * (24 + 12 * dramaInfo.target) * (1 - outroProg);
+        let ty = focusY + (isSuggestOpen ? 48 : (isVisualCardOpen ? -135 : 8)) + Math.cos(halfBarAngle) * 11 * (1 - outroProg);
+        if (isBreak) {
+          tx = lerp(tx, RIG_W * 0.46, 0.55);
+          ty = lerp(ty, focusY - 35, 0.45);
+        }
+
+        tx = lerp(420, tx, introProg);
+        ty = lerp(185, ty, introProg);
+
+        const buildTilt = isBuild ? -2.8 : 0;
+        let rx = (isBuild ? 6.6 : (isBreak ? 4.2 : 5.0)) + Math.sin(barAngle * 0.85) * (2.8 + 1.4 * dramaInfo.target) + Math.cos(halfBarAngle * 0.5) * 1.1;
+        let ry = Math.sin(barAngle) * sweepDeg - (isBuild ? 4.0 : 2.0);
+        let rz = buildTilt + Math.sin(halfBarAngle * 0.5) * (isBreak ? 1.0 : (1.6 + 1.0 * dramaInfo.target));
+
+        rx = lerp(6.2, rx, introProg);
+        ry = lerp(-10.5, ry, introProg);
+        rz = lerp(-1.5, rz, introProg);
+
+        // Cinema dolly-in zoom onto highlighted Reff / Climax lines (sized so full 42-char lines read comfortably without horizontal whip!)
+        const verseZ = Number(motionCfg.verse_zoom ?? 1.48);
+        const reffZ = Number(motionCfg.reff_zoom ?? 1.82);
+        const climaxZ = Number(motionCfg.climax_zoom ?? 1.94);
+        let sectionZoom = verseZ;
+        if (isClimax) {
+          sectionZoom = climaxZ;
+        } else if (isReff) {
+          sectionZoom = reffZ;
+        } else if (isBuild) {
+          sectionZoom = lerp(verseZ, reffZ, 0.52);
+        } else if (isBreak) {
+          sectionZoom = Math.max(1.22, verseZ - 0.30);
+        }
+
+        let tz = lerp(1.22, sectionZoom, introProg);
+        if (isDiagFocus || isSuggestOpen) {
+          // Pull back gracefully so inline TS2322 pills & IntelliSense popups are 100% readable
+          tz = Math.min(tz, isSuggestOpen ? 1.54 : 1.36);
+        }
+        if (isLiftActive) {
+          // Frame the lifted in-editor code line cleanly so its 3D elevation & highlight shine without clipping
+          tz = Math.min(tz, 1.58);
+        }
+        if (isVisualCardOpen) {
+          // Clean medium-macro framing below the 16:9 generated artwork card (only in card mode)
+          tz = Math.min(tz, 1.66);
+        }
+        tz += Math.sin(barAngle * 0.5) * 0.06 * (1 - outroProg);
+
+        if (termBurst && outroProg <= 0.01) {
+          // Smoothly pan camera down into the live >_ TERMINAL during a terminal_burst log event!
+          const tbIn = easeInOutCubic((t - termBurst.at) / 0.42);
+          const tbOut = easeInOutCubic((termBurst.end - t) / 0.42);
+          const tbW = Math.min(tbIn, tbOut);
+          tx = lerp(tx, 600, tbW);
+          ty = lerp(ty, 1185, tbW);
+          tz = lerp(tz, 1.44, tbW);
+          rx = lerp(rx, 4.5, tbW);
+          ry = lerp(ry, -5.5 + Math.sin(barAngle) * 3.0, tbW);
+          rz = lerp(rz, -0.8, tbW);
+        }
+
+        if (outroProg > 0) {
+          const wideZoom = Math.min((vw * 0.96) / (RIG_W - 140), (vh * 0.86) / RIG_H) * 1.10;
+          tz = lerp(tz, wideZoom, outroProg);
+          tx = lerp(tx, RIG_W * 0.54, outroProg);
+          ty = lerp(ty, RIG_H * 0.49, outroProg);
+          rx = lerp(rx, 5.2, outroProg);
+          ry = lerp(ry, -7.2 + Math.sin((t - outroStart) * 0.9) * 3.5, outroProg);
+          rz = lerp(rz, -1.0, outroProg);
+        }
+
+        return { tx, ty, tz, rx, ry, rz, scroll: targetScroll, drama: dramaInfo.target };
+      }
+
+      // Pre-bake 240Hz critically-damped physical spring trajectory (x, y, z, rx, ry, rz, scroll, drama)
+      function bakeCameraTrajectory(vw, vh) {
+        const hz = 240;
+        const dt = 1 / hz;
+        const t0 = clipStart - 0.5;
+        const t1 = clipEnd + 0.5;
+        const steps = Math.ceil((t1 - t0) * hz) + 1;
+
+        const init = computeCameraTarget(t0, vw, vh);
+        let x = init.tx, vx = 0;
+        let y = init.ty, vy = 0;
+        let z = init.tz, vz = 0;
+        let rx = init.rx, vrx = 0;
+        let ry = init.ry, vry = 0;
+        let rz = init.rz, vrz = 0;
+        let sc = init.scroll, vsc = 0;
+        let dr = init.drama, vdr = 0;
+
+        // Decoupled horizontal/vertical spring stiffness: silky horizontal steadicam (3.5) + crisp vertical follow (5.4)
+        const wPosX = 3.5, wPosY = 5.4, wZoom = 5.2, wRot = 4.6, wScroll = 5.6, wDrama = 3.2;
+        const out = new Float32Array(steps * 8);
+        for (let i = 0; i < steps; i++) {
+          const tt = t0 + i * dt;
+          const tgt = computeCameraTarget(tt, vw, vh);
+
+          vx  += (wPosX * wPosX * (tgt.tx - x) - 2 * wPosX * vx) * dt;      x  += vx * dt;
+          vy  += (wPosY * wPosY * (tgt.ty - y) - 2 * wPosY * vy) * dt;      y  += vy * dt;
+          vz  += (wZoom * wZoom * (tgt.tz - z) - 2 * wZoom * vz) * dt;      z  += vz * dt;
+          vrx += (wRot * wRot * (tgt.rx - rx) - 2 * wRot * vrx) * dt;       rx += vrx * dt;
+          vry += (wRot * wRot * (tgt.ry - ry) - 2 * wRot * vry) * dt;       ry += vry * dt;
+          vrz += (wRot * wRot * (tgt.rz - rz) - 2 * wRot * vrz) * dt;       rz += vrz * dt;
+          vsc += (wScroll * wScroll * (tgt.scroll - sc) - 2 * wScroll * vsc) * dt; sc += vsc * dt;
+          vdr += (wDrama * wDrama * (tgt.drama - dr) - 2 * wDrama * vdr) * dt;     dr += vdr * dt;
+
+          const o = i * 8;
+          out[o] = x; out[o + 1] = y; out[o + 2] = z;
+          out[o + 3] = rx; out[o + 4] = ry; out[o + 5] = rz;
+          out[o + 6] = sc; out[o + 7] = dr;
+        }
+        camBake = { t0, hz, steps, data: out };
+      }
+
+      function sampleBakedCamera(t) {
+        const fIdx = Math.max(0, Math.min(camBake.steps - 1.001, (t - camBake.t0) * camBake.hz));
+        const i0 = Math.floor(fIdx);
+        const frac = fIdx - i0;
+        const o0 = i0 * 8, o1 = (i0 + 1) * 8;
+        const d = camBake.data;
+        return {
+          x: d[o0] + (d[o1] - d[o0]) * frac,
+          y: d[o0 + 1] + (d[o1 + 1] - d[o0 + 1]) * frac,
+          z: d[o0 + 2] + (d[o1 + 2] - d[o0 + 2]) * frac,
+          rx: d[o0 + 3] + (d[o1 + 3] - d[o0 + 3]) * frac,
+          ry: d[o0 + 4] + (d[o1 + 4] - d[o0 + 4]) * frac,
+          rz: d[o0 + 5] + (d[o1 + 5] - d[o0 + 5]) * frac,
+          scroll: d[o0 + 6] + (d[o1 + 6] - d[o0 + 6]) * frac,
+          drama: clamp01(d[o0 + 7] + (d[o1 + 7] - d[o0 + 7]) * frac),
+        };
+      }
+
+      function resizeCanvases() {
+        const w = window.innerWidth || 1080;
+        const h = window.innerHeight || 1920;
+        bgCanvas.width = w; bgCanvas.height = h;
+        fxCanvas.width = w; fxCanvas.height = h;
+      }
+      window.addEventListener("resize", resizeCanvases);
+      resizeCanvases();
+
+      function wrapUnit(v) {
+        return ((v % 1) + 1) % 1;
+      }
+
+      function drawAtmosphere(t, energy, bass, punch, drama, cam, swayX, swayY, fxState, curAtmo) {
+        const cur = curAtmo || atmo;
+        const thC = activeThemeObj && activeThemeObj.chrome;
+        const isLightTheme = activeThemeObj && activeThemeObj.mode === "light";
+        const w = bgCanvas.width, h = bgCanvas.height;
+        const bloomDrive = (fxState && fxState.bloom) || 0;
+        const shimmerDrive = (fxState && fxState.shimmer) || 0;
+        bgCtx.fillStyle = thC ? thC.bg : cur.bg;
+        bgCtx.fillRect(0, 0, w, h);
+
+        // Camera-coupled 3D parallax offsets (normalized & pixel) so light + particles move WITH the 3D camera!
+        const camPxX = -(cam.x - 540) * 0.65 + swayX * 1.35 + cam.ry * 16;
+        const camPxY = -(cam.y - 460) * 0.55 + swayY * 1.25 - cam.rx * 11;
+        const camZoomScale = 1 + (cam.z - 1.45) * 0.32;
+        const camRollRad = (cam.rz * 0.65) * (Math.PI / 180);
+
+        // Primary ambient OLED wash anchored to camera movement (honors light/theme surface polarity)
+        const cx = w * 0.50 + camPxX * 0.28;
+        const cy = h * 0.47 + camPxY * 0.24;
+        const [r1, g1, b1] = thC ? lerpRgbArr(thC.wash1, cur.wash1, isLightTheme ? 0.15 : 0.35) : cur.wash1;
+        const [r2, g2, b2] = thC ? lerpRgbArr(thC.wash2, cur.wash2, isLightTheme ? 0.15 : 0.35) : cur.wash2;
+        const [rr, rg, rb] = thC ? lerpRgbArr(thC.reffWash, cur.reffWash, isLightTheme ? 0.15 : 0.35) : cur.reffWash;
+        const rad = Math.max(w, h) * (0.58 + drama * 0.18 + punch * 0.08 + bloomDrive * 0.16 + bass * 0.04);
+
+        const g = bgCtx.createRadialGradient(cx, cy, 20, w * 0.5 + camPxX * 0.12, h * 0.48 + camPxY * 0.12, rad);
+        g.addColorStop(0, `rgba(${Math.round(lerp(r1, rr, drama * 0.55))}, ${Math.round(lerp(g1, rg, drama * 0.55))}, ${Math.round(lerp(b1, rb, drama * 0.55))}, ${(0.20 + drama * 0.18 + energy * 0.08 + punch * 0.10 + bloomDrive * 0.16).toFixed(3)})`);
+        g.addColorStop(0.46, `rgba(${r2}, ${g2}, ${b2}, ${(0.06 + drama * 0.12 + punch * 0.06 + bloomDrive * 0.10).toFixed(3)})`);
+        g.addColorStop(1, "transparent");
+        bgCtx.fillStyle = g;
+        bgCtx.fillRect(0, 0, w, h);
+
+        // Soft warm/ethereal breathing light-leak bloom for acoustic/ballad/dreamy tracks (replaces harsh bass punch)
+        if (bloomDrive > 0.02) {
+          const bx = w * (0.5 + Math.sin(t * 0.45) * 0.16) + camPxX * 0.35;
+          const by = h * (0.34 + Math.cos(t * 0.35) * 0.08) + camPxY * 0.25;
+          const bg2 = bgCtx.createRadialGradient(bx, by, 10, bx, by, w * 0.72);
+          bg2.addColorStop(0, `rgba(${rr}, ${rg}, ${rb}, ${(bloomDrive * 0.22).toFixed(3)})`);
+          bg2.addColorStop(0.55, `rgba(${r1}, ${g1}, ${b1}, ${(bloomDrive * 0.09).toFixed(3)})`);
+          bg2.addColorStop(1, "transparent");
+          bgCtx.fillStyle = bg2;
+          bgCtx.fillRect(0, 0, w, h);
+        }
+
+        // Aurora ribbon bands moving with camera parallax (fades smoothly during dynamic mood transitions)
+        const auroraAlpha = cur.fxType === "aurora" ? (cur.blendU ?? 1) : (cur.prevFxType === "aurora" ? (1 - (cur.blendU ?? 1)) : 0);
+        if (auroraAlpha > 0.02) {
+          for (let band = 0; band < 2; band++) {
+            bgCtx.save();
+            bgCtx.translate(w * 0.5, h * 0.5);
+            bgCtx.rotate(camRollRad * 0.5);
+            bgCtx.translate(-w * 0.5 + camPxX * (0.18 + band * 0.08), -h * 0.5 + camPxY * (0.14 + band * 0.06));
+            bgCtx.beginPath();
+            const baseY = h * (0.24 + band * 0.52);
+            bgCtx.moveTo(-120, baseY);
+            for (let x = -120; x <= w + 120; x += 48) {
+              const y = baseY + Math.sin(x * 0.0045 + t * (0.55 + band * 0.25) + band * 2) * (65 + drama * 45);
+              bgCtx.lineTo(x, y);
+            }
+            bgCtx.strokeStyle = band === 0
+              ? `rgba(45, 212, 191, ${((0.09 + drama * 0.14) * auroraAlpha).toFixed(3)})`
+              : `rgba(167, 139, 250, ${((0.08 + drama * 0.13) * auroraAlpha).toFixed(3)})`;
+            bgCtx.lineWidth = 85 + drama * 40;
+            bgCtx.filter = "blur(28px)";
+            bgCtx.stroke();
+            bgCtx.restore();
+          }
+        }
+
+        // Foreground/Midground atmospheric particles (disabled by default for ultra-clean OLED cinema; opt-in via motion.particles: true)
+        fxCtx.clearRect(0, 0, w, h);
+        if (motionCfg.particles === true) {
+        fxCtx.save();
+        fxCtx.translate(w * 0.5, h * 0.5);
+        fxCtx.rotate(camRollRad);
+        fxCtx.translate(-w * 0.5, -h * 0.5);
+
+        const activeCount = Math.round(lerp(28, particles.length, drama));
+        const renderParticleLayer = (fxKind, layerAlpha) => {
+          if (layerAlpha <= 0.02) return;
+          for (let i = 0; i < activeCount; i++) {
+            const p = particles[i];
+            const col = cur.pColors[p.cIdx];
+            const d = p.depth;
+            const parU = (camPxX * d) / w;
+            const parV = (camPxY * d) / h;
+            const zScale = Math.max(0.65, 1 + (camZoomScale - 1) * d);
+
+            let u, v;
+            if (fxKind === "rain") {
+              const speed = (0.38 + p.speed * 14) * (0.85 + drama * 0.45);
+              u = wrapUnit(p.x - t * speed * 0.18 + parU);
+              v = wrapUnit(p.y + t * speed + parV);
+            } else if (fxKind === "embers" || fxKind === "sparks") {
+              const speed = (0.045 + p.speed * 2.2) * (0.8 + drama * 0.9);
+              u = wrapUnit(p.x + Math.sin(t * 1.1 + i) * 0.03 + parU);
+              v = wrapUnit(p.y - t * speed + parV);
+            } else {
+              u = wrapUnit(p.x + Math.sin(t * 0.42 + p.y * 6) * 0.025 + parU);
+              v = wrapUnit(p.y - t * p.speed + parV);
+            }
+
+            const x = w * 0.5 + (u - 0.5) * w * 1.18 * zScale;
+            const y = h * 0.5 + (v - 0.5) * h * 1.18 * zScale;
+
+            if (fxKind === "rain") {
+              const len = p.len * (0.8 + drama * 0.55) * d * zScale;
+              const a = Math.min(0.45, p.alpha * (0.65 + drama * 0.7)) * layerAlpha;
+              fxCtx.strokeStyle = `rgba(${col}, ${a.toFixed(3)})`;
+              fxCtx.lineWidth = (1.1 + (i % 2) * 0.5) * d;
+              fxCtx.beginPath();
+              fxCtx.moveTo(x, y);
+              fxCtx.lineTo(x - len * 0.18, y + len);
+              fxCtx.stroke();
+            } else if (fxKind === "embers" || fxKind === "sparks") {
+              const rad = p.r * (1.6 + drama * 1.0 + punch * 0.45) * d * zScale;
+              const a = Math.min(0.75, p.alpha * (0.9 + drama * 1.1 + punch * 0.45)) * layerAlpha;
+              const rg = fxCtx.createRadialGradient(x, y, 0, x, y, rad);
+              rg.addColorStop(0, `rgba(${col}, ${a.toFixed(3)})`);
+              rg.addColorStop(1, `rgba(${col}, 0)`);
+              fxCtx.fillStyle = rg;
+              fxCtx.beginPath();
+              fxCtx.arc(x, y, rad, 0, Math.PI * 2);
+              fxCtx.fill();
+            } else {
+              const twinkle = shimmerDrive > 0.01 ? (0.76 + 0.36 * Math.sin(t * 3.1 + i * 1.9)) : 1.0;
+              const rad = p.r * (2.0 + drama * 0.75 + punch * 0.35 + bloomDrive * 0.55) * d * zScale;
+              const a = Math.min(0.68, p.alpha * (0.8 + drama * 0.7 + punch * 0.35 + bloomDrive * 0.55) * twinkle) * layerAlpha;
+              const rg = fxCtx.createRadialGradient(x, y, 0, x, y, rad);
+              rg.addColorStop(0, `rgba(${col}, ${a.toFixed(3)})`);
+              rg.addColorStop(1, `rgba(${col}, 0)`);
+              fxCtx.fillStyle = rg;
+              fxCtx.beginPath();
+              fxCtx.arc(x, y, rad, 0, Math.PI * 2);
+              fxCtx.fill();
+            }
+          }
+        };
+
+        const bU = cur.blendU ?? 1;
+        if (cur.prevFxType && cur.prevFxType !== cur.fxType && bU < 0.99) {
+          renderParticleLayer(cur.prevFxType, 1 - bU);
+          renderParticleLayer(cur.fxType, bU);
+        } else {
+          renderParticleLayer(cur.fxType, 1);
+        }
+        fxCtx.restore();
+        }
+
+        // Diagonal optical lens shimmer sweep for dreamy/melodic/lo-fi tracks (shimmer mode)
+        if (shimmerDrive > 0.03) {
+          fxCtx.save();
+          const sweepX = w * (0.15 + 0.70 * (0.5 + 0.5 * Math.sin(t * 0.75))) + camPxX * 0.35;
+          const sg = fxCtx.createLinearGradient(sweepX - w * 0.36, 0, sweepX + w * 0.36, h * 0.85);
+          sg.addColorStop(0, "transparent");
+          sg.addColorStop(0.5, `rgba(${rr}, ${rg}, ${rb}, ${(shimmerDrive * 0.16).toFixed(3)})`);
+          sg.addColorStop(1, "transparent");
+          fxCtx.fillStyle = sg;
+          fxCtx.fillRect(0, 0, w, h);
+          fxCtx.restore();
+        }
+
+        // Sweeping anamorphic flare coupled to camera movement during Reff/Climax peaks
+        if (drama > 0.55) {
+          const flareA = clamp01((drama - 0.55) / 0.45) * (0.14 + punch * 0.14 + bloomDrive * 0.12);
+          const flareX = w * 0.5 + camPxX * 0.45;
+          const flareY = h * 0.36 + camPxY * 0.30;
+          const fg = fxCtx.createRadialGradient(flareX, flareY, 4, flareX, flareY, w * 0.65);
+          fg.addColorStop(0, `rgba(${rr}, ${rg}, ${rb}, ${flareA.toFixed(3)})`);
+          fg.addColorStop(1, "transparent");
+          fxCtx.fillStyle = fg;
+          fxCtx.fillRect(0, 0, w, h);
+        }
+      }
+
+      function evalLineState(line, t) {
+        if (line.blank) {
+          return { visible: t >= line.start, text: "", caretCol: 0, isErr: false, errWord: null, badge: null, diffMode: "", suggest: null };
+        }
+        if (t < line.start) {
+          return { visible: false, text: "", caretCol: 0, isErr: false, errWord: null, badge: null, diffMode: "", suggest: null };
+        }
+        const activeSuggest = (line.suggest && t >= line.suggest.at && t < line.suggest.acceptAt) ? line.suggest : null;
+
+        // Git Diff Delete -> Rewrite event
+        if (line.diff) {
+          const d = line.diff;
+          if (t < d.strikeAt) {
+            const p = clamp01((t - line.start) / Math.max(0.15, d.strikeAt - line.start));
+            const n = Math.max(1, Math.round(d.oldText.length * p));
+            return { visible: true, text: d.oldText.slice(0, n), caretCol: n, isErr: false, errWord: null, badge: null, diffMode: "del", suggest: null };
+          }
+          if (t < d.replaceAt) {
+            return {
+              visible: true,
+              text: d.oldText,
+              caretCol: d.oldText.length,
+              isErr: false,
+              errWord: null,
+              badge: { type: "err", msg: d.delBadge || "− git diff · replaced" },
+              diffMode: "strike",
+              suggest: null,
+            };
+          }
+          const p = clamp01((t - d.replaceAt) / Math.max(0.15, line.end - d.replaceAt));
+          const n = Math.max(1, Math.round(line.text.length * p));
+          const done = t >= line.end;
+          return {
+            visible: true,
+            text: line.text.slice(0, n),
+            caretCol: n,
+            isErr: false,
+            errWord: null,
+            badge: done && d.addBadge ? { type: "ok", msg: d.addBadge } : null,
+            diffMode: t < line.end + 1.2 ? "add" : "",
+            suggest: activeSuggest,
+          };
+        }
+
+        if (line.errText) {
+          if (t < line.errAt) {
+            const p = clamp01((t - line.start) / Math.max(0.15, line.errAt - line.start));
+            const n = Math.max(1, Math.round(line.errText.length * p));
+            return { visible: true, text: line.errText.slice(0, n), caretCol: n, isErr: false, errWord: null, badge: null, diffMode: "", suggest: null };
+          }
+          if (t < line.fixAt) {
+            return {
+              visible: true,
+              text: line.errText,
+              caretCol: line.errCaretCol ?? (line.errText.length - 2),
+              isErr: true,
+              errWord: line.errWord || "1",
+              badge: { type: "err", msg: line.errMsg || "TS2322: Type mismatch" },
+              diffMode: "",
+              suggest: null,
+            };
+          }
+          const showOk = t < outroStart + 1.0;
+          return {
+            visible: true,
+            text: line.text,
+            caretCol: line.text.length,
+            isErr: false,
+            errWord: null,
+            badge: showOk && line.okMsg ? { type: "ok", msg: line.okMsg } : null,
+            diffMode: "",
+            suggest: null,
+          };
+        }
+
+        const p = clamp01((t - line.start) / Math.max(0.15, line.end - line.start));
+        let n;
+        const ellIdx = (line.lift || line.typeStyle === "sustained") ? line.text.indexOf("...") : -1;
+        if (ellIdx >= 0) {
+          // Letter-by-letter main word first (0..48%), then rhythmic trailing dots '.' -> '..' -> '...' (48..92%), then closing syntax!
+          const prefixLen = ellIdx;
+          if (p < 0.48) {
+            n = Math.max(1, Math.round(prefixLen * (p / 0.48)));
+          } else if (p < 0.92) {
+            const dotStep = Math.min(3, Math.floor(((p - 0.48) / 0.44) * 3) + 1);
+            n = prefixLen + dotStep;
+          } else {
+            const tailLen = line.text.length - (prefixLen + 3);
+            n = prefixLen + 3 + Math.round(tailLen * ((p - 0.92) / 0.08));
+          }
+          n = Math.max(1, Math.min(line.text.length, n));
+        } else {
+          n = Math.max(1, Math.round(line.text.length * p));
+        }
+        const done = t >= line.end;
+        let badge = null;
+        if (line.finalOk && done) badge = { type: "ok", msg: line.finalOk };
+        else if (line.badge && (done || p > 0.72)) badge = { type: line.badge.type || "reff", msg: line.badge.msg };
+        return { visible: true, text: line.text.slice(0, n), caretCol: n, isErr: false, errWord: null, badge, diffMode: "", suggest: activeSuggest };
+      }
+
+      function updateToastHud(t, vh) {
+        let active = null;
+        for (let i = 0; i < EVENTS.length; i++) {
+          const ev = EVENTS[i];
+          if (ev.type === "toast" && t >= ev.at && t <= ev.end) {
+            active = ev;
+            break;
+          }
+        }
+        if (!active) {
+          toastEl.style.opacity = "0";
+          return;
+        }
+        const inP = easeOutCubic((t - active.at) / 0.35);
+        const outP = easeInOutCubic((active.end - t) / 0.35);
+        const vis = Math.min(inP, outP);
+        const topPx = Math.round(136 * (vh / 1920));
+        toastEl.style.top = `${topPx}px`;
+        toastEl.style.opacity = vis.toFixed(3);
+        toastEl.style.transform = `translate3d(-50%, ${((1 - vis) * -18).toFixed(1)}px, 0) scale(${(0.95 + 0.05 * vis).toFixed(3)})`;
+        toastEl.className = active.tone ? `tone-${active.tone}` : "";
+        toastIconEl.textContent = active.icon || "✦";
+        toastTitleEl.textContent = active.title || "STATUS";
+        toastBodyEl.textContent = active.body || "";
+      }
+
+      function evalLineLift(line, t) {
+        const lf = line && line.lift;
+        if (!lf || t < lf.at || t > lf.end) {
+          return { active: false, amt: 0, whip: 0, scale: 1, yOff: 0, xOff: 0, trackEm: 0, flash: 0 };
+        }
+        const dur = Math.max(0.6, lf.end - lf.at);
+        const liftInDur = Math.min(0.55, dur * 0.24);
+        const whipDur = Math.min(0.68, Math.max(0.35, Number(lf.whoosh_dur ?? 0.62)));
+        const peakAt = lf.peakAt ? Number(lf.peakAt) : (lf.end - whipDur);
+        const holdSpan = Math.max(0.15, peakAt - (lf.at + liftInDur));
+
+        const inP = easeOutCubic((t - lf.at) / liftInDur);
+        const holdP = clamp01((t - (lf.at + liftInDur)) / holdSpan);
+        const whipP = t > peakAt ? easeInOutCubic((t - peakAt) / Math.max(0.15, lf.end - peakAt)) : 0;
+
+        // Smooth lift up -> gentle float/expand while note is held -> crisp snap-back down on WHOOSH!
+        const amt = clamp01(inP * (1 - whipP));
+        const maxScale = Number(lf.scale ?? 1.58);
+        const scale = 1 + amt * (maxScale - 1) + holdP * (1 - whipP) * 0.08;
+        const yOff = -amt * 16 - holdP * (1 - whipP) * 6;
+        const xOff = amt * 12;
+        const trackEm = amt * (0.04 + 0.06 * holdP);
+        const flash = Math.sin(whipP * Math.PI) * 0.55;
+        return { active: amt > 0.01, amt, whip: whipP, scale, yOff, xOff, trackEm, flash };
+      }
+
+      async function preloadVisualAssets() {
+        const urls = new Set();
+        for (const ev of EVENTS) {
+          if (ev.type === "visual_sequence" && Array.isArray(ev.items)) {
+            for (const it of ev.items) {
+              if (it.src) urls.add(it.src);
+            }
+          }
+        }
+        await Promise.all(
+          Array.from(urls).map((src) => new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => (img.decode ? img.decode().catch(() => {}).finally(resolve) : resolve());
+            img.onerror = resolve;
+            img.src = src;
+          }))
+        );
+      }
+
+      function updateVisualShowcaseHud(t, vw, vh) {
+        let active = null;
+        let evKey = "";
+        for (let i = 0; i < EVENTS.length; i++) {
+          const ev = EVENTS[i];
+          if (ev.type === "visual_sequence" && t >= ev.at && t <= ev.end) {
+            active = ev;
+            evKey = `vis_${i}_${ev.at}`;
+            break;
+          }
+        }
+        if (!active || !Array.isArray(active.items) || !active.items.length) {
+          visShowcaseEl.style.opacity = "0";
+          visBackdropEl.style.opacity = "0";
+          ideWindow.classList.remove("glass-backdrop");
+          return { whipFlash: 0, backdropAlpha: 0 };
+        }
+
+        const isCardMode = active.mode === "card";
+        if (mountedVisEventId !== evKey) {
+          mountedVisEventId = evKey;
+          const imgsHtml = active.items.map((it, idx) =>
+            `<img class="vis-slide" data-idx="${idx}" src="${esc(it.src)}" alt="${esc(it.caption || "")}" />`
+          ).join("");
+          visSlidesEl.innerHTML = imgsHtml;
+          visSlideEls = Array.from(visSlidesEl.querySelectorAll(".vis-slide"));
+          visBarsEl.innerHTML = active.items.map((_, idx) => `<span class="vis-bar" data-idx="${idx}"></span>`).join("");
+
+          visBackdropEl.innerHTML = active.items.map((it, idx) =>
+            `<img class="vis-bg-slide" data-idx="${idx}" src="${esc(it.src)}" alt="${esc(it.caption || "")}" />`
+          ).join("");
+          visBgSlideEls = Array.from(visBackdropEl.querySelectorAll(".vis-bg-slide"));
+        }
+
+        const inP = easeOutCubic((t - active.at) / 0.34);
+        const outP = easeInOutCubic((active.end - t) / 0.40);
+        const wrapAlpha = clamp01(Math.min(inP, outP));
+
+        let curIdx = 0;
+        for (let j = 0; j < active.items.length; j++) {
+          if (t >= Number(active.items[j].at ?? active.at)) curIdx = j;
+        }
+        const curItem = active.items[curIdx];
+        const accent = curItem.accent || "#38bdf8";
+
+        // Always drive smooth full-bleed blurred background slides with Ken Burns motion!
+        const bgBlurPx = Number(active.blurPx ?? (isCardMode ? 28 : 11));
+        visBackdropEl.style.filter = `blur(${bgBlurPx}px) saturate(1.28) brightness(${isCardMode ? 0.62 : 0.78})`;
+        visBackdropEl.style.opacity = (wrapAlpha * (isCardMode ? 0.30 : 0.88)).toFixed(3);
+        ideWindow.classList.toggle("glass-backdrop", !isCardMode && wrapAlpha > 0.05);
+
+        for (let j = 0; j < active.items.length; j++) {
+          const itAt = Number(active.items[j].at ?? active.at);
+          const nextAt = j + 1 < active.items.length ? Number(active.items[j + 1].at) : active.end;
+          const segDur = Math.max(0.35, nextAt - itAt);
+          const localP = clamp01((t - itAt) / segDur);
+          let op = 0;
+          if (j === curIdx) {
+            op = j === 0 ? 1 : easeOutCubic((t - itAt) / 0.28);
+          } else if (j === curIdx - 1) {
+            const nextIn = easeOutCubic((t - Number(active.items[curIdx].at)) / 0.28);
+            op = 1 - nextIn;
+          }
+          const kbScale = 1.06 + localP * 0.10;
+          const kbX = (j % 2 === 0 ? 1 : -1) * (localP - 0.5) * 22;
+
+          const bgEl = visBgSlideEls[j];
+          if (bgEl) {
+            bgEl.style.opacity = clamp01(op).toFixed(3);
+            bgEl.style.transform = `scale(${kbScale.toFixed(4)}) translate3d(${kbX.toFixed(1)}px, 0, 0)`;
+          }
+          const fgEl = visSlideEls[j];
+          if (fgEl && isCardMode) {
+            fgEl.style.opacity = clamp01(op).toFixed(3);
+            fgEl.style.transform = `scale(${kbScale.toFixed(4)}) translate3d(${kbX.toFixed(1)}px, 0, 0)`;
+          }
+        }
+
+        if (isCardMode) {
+          const topPx = Math.round((active.topPx || 168) * (vh / 1920));
+          const enterY = (1 - inP) * 28 - (1 - outP) * 32;
+          const enterScale = 0.94 + 0.06 * inP - (1 - outP) * 0.04;
+          visShowcaseEl.style.setProperty("--vis-accent", accent);
+          visShowcaseEl.style.top = `${topPx}px`;
+          visShowcaseEl.style.opacity = wrapAlpha.toFixed(3);
+          visShowcaseEl.style.transform = `translate3d(-50%, ${enterY.toFixed(1)}px, 0) scale(${enterScale.toFixed(4)})`;
+          visCaptionEl.textContent = curItem.caption ? `// "${curItem.caption}"` : "";
+          visCaptionEl.style.display = curItem.caption ? "" : "none";
+          const barEls = visBarsEl.querySelectorAll(".vis-bar");
+          barEls.forEach((b, idx) => b.classList.toggle("active", idx === curIdx));
+        } else {
+          visShowcaseEl.style.opacity = "0";
+        }
+
+        const exitWhip = (active.whoosh_out && outP < 0.99) ? Math.sin((1 - outP) * Math.PI) * 0.22 : 0;
+        return { whipFlash: exitWhip, backdropAlpha: isCardMode ? 0 : wrapAlpha };
+      }
+
+      function updateTabSwitch(t) {
+        const track = (cfg && cfg.track) || {};
+        const projName = track.project_name || "Code-Lyric Motion Graphics";
+        let activeFile = track.file_name || "lyricMotion.ts";
+        let activeFn = track.function_name || activeFile.replace(/\.[^.]+$/, "");
+        let slideX = 0;
+
+        for (let i = 0; i < EVENTS.length; i++) {
+          const ev = EVENTS[i];
+          if (ev.type === "tab_switch" && t >= ev.at) {
+            activeFile = ev.file || activeFile;
+            activeFn = ev.fn || activeFile.replace(/\.[^.]+$/, "");
+            const dt = t - ev.at;
+            if (dt >= 0 && dt < 0.36) {
+              slideX = (1 - easeOutCubic(dt / 0.36)) * 42;
+            }
+          }
+        }
+        if (activeFile !== lastActiveTabFile) {
+          lastActiveTabFile = activeFile;
+          titlePillEl.textContent = `${activeFile} — ${projName}`;
+          crumbFileEl.textContent = activeFile;
+          crumbFnEl.textContent = `ƒ ${activeFn}`;
+          tabsEl.querySelectorAll(".ide-tab").forEach((tb) => {
+            tb.classList.toggle("active", tb.dataset.file === activeFile);
+          });
+          sidebarEl.querySelectorAll(".side-item").forEach((si) => {
+            si.classList.toggle("active", si.dataset.file === activeFile);
+          });
+        }
+        return slideX;
+      }
+
+      function updateFindReplaceHud(t, activeIdx, scrollPx) {
+        let active = null;
+        for (let i = 0; i < EVENTS.length; i++) {
+          const ev = EVENTS[i];
+          if (ev.type === "find_replace" && t >= ev.at && t <= ev.end) {
+            active = ev;
+            break;
+          }
+        }
+        if (!active) {
+          frBarEl.style.opacity = "0";
+          return;
+        }
+        const inP = easeOutCubic((t - active.at) / 0.25);
+        const outP = easeInOutCubic((active.end - t) / 0.28);
+        const vis = clamp01(Math.min(inP, outP));
+        const rowVisY = 18 + activeIdx * ROW_H - scrollPx;
+        const barTop = Math.max(16, Math.min(720, Math.round(rowVisY - 122)));
+        frBarEl.style.top = `${barTop}px`;
+        frBarEl.style.opacity = vis.toFixed(3);
+        frBarEl.style.transform = `translate3d(0, ${((1 - vis) * -14).toFixed(1)}px, 0)`;
+        frFindEl.textContent = active.find || "";
+        frRepEl.textContent = active.replace || "";
+        const replaced = t >= Number(active.replaceAt ?? (active.at + 0.9));
+        frStatusEl.textContent = replaced ? "✓ replaced" : "1 match";
+        frStatusEl.style.color = replaced ? "#4ade80" : "#fbbf24";
+      }
+
+      function evalGlitchCut(t) {
+        for (let i = 0; i < EVENTS.length; i++) {
+          const ev = EVENTS[i];
+          if (ev.type === "glitch_cut") {
+            const dur = Math.max(0.12, Number(ev.dur ?? 0.24));
+            if (t >= ev.at && t <= ev.at + dur) {
+              const u = (t - ev.at) / dur;
+              const env = Math.sin(u * Math.PI) * Number(ev.intensity ?? 0.85);
+              const splitPx = (env * 5.2).toFixed(2);
+              const jitterX = Math.sin(u * Math.PI * 7.0) * env * 6.5;
+              const jitterY = Math.cos(u * Math.PI * 5.0) * env * 2.5;
+              return {
+                active: true,
+                filter: `drop-shadow(${-splitPx}px 0 rgba(244,63,94,0.85)) drop-shadow(${splitPx}px 0 rgba(56,189,248,0.85))`,
+                jitterX,
+                jitterY,
+                flash: env * 0.42,
+              };
+            }
+          }
+        }
+        return { active: false, filter: "", jitterX: 0, jitterY: 0, flash: 0 };
+      }
+
+      function buildMinimap() {
+        const existingLines = minimapEl.querySelectorAll(".mm-line");
+        existingLines.forEach((n) => n.remove());
+        const frag = document.createDocumentFragment();
+        LINES.forEach((ln, idx) => {
+          const d = document.createElement("div");
+          const role = String(ln.role || "").toLowerCase();
+          const isReff = role === "reff" || role === "climax" || ln.highlight;
+          d.className = `mm-line${isReff ? " mm-reff" : ""}`;
+          d.dataset.idx = String(idx);
+          const wPct = ln.blank ? 0 : Math.max(18, Math.min(100, Math.round((String(ln.text || "").length / 46) * 100)));
+          d.style.width = `${wPct}%`;
+          if (ln.blank) d.style.opacity = "0";
+          frag.appendChild(d);
+        });
+        minimapEl.appendChild(frag);
+      }
+
+      function updateStatusWaveform(t, energy, bass, punch) {
+        const n = sbWaveBars.length;
+        for (let i = 0; i < n; i++) {
+          const wave = 0.5 + 0.5 * Math.sin(t * (7.5 + i * 1.4) + i * 1.1);
+          const lvl = clamp01(0.18 + energy * 0.45 + bass * 0.25 + punch * 0.42) * (0.45 + 0.55 * wave);
+          const hPx = Math.max(3, Math.round(3 + lvl * 11));
+          sbWaveBars[i].style.height = `${hPx}px`;
+        }
+      }
+
+      function renderFrame(t) {
+        const vw = window.innerWidth || 1080;
+        const vh = window.innerHeight || 1920;
+        const { e: energy, b: bass } = getAudioSample(t);
+        const beat = getBeatImpulse(t);
+        const cam = sampleBakedCamera(t);
+
+        const outroProg = t >= outroStart ? easeInOutCubic((t - outroStart) / 2.3) : 0;
+        const introProg = easeOutCubic((t - clipStart) / 2.2);
+
+        // Adaptive music-matched FX:
+        // - breathe: zero jedag-jedug; warm vocal-RMS breathing glow & silky ambient bloom (acoustic / ballad / minimal bass)
+        // - shimmer: optical light-shimmer sweep & bokeh twinkle synced to melody/RMS (dreamy / lo-fi / soft pop)
+        // - subtle/medium/strong: kick-gated "dug" pulse (fires ONLY on real bass kicks; falls back smoothly to glow on quiet bars!)
+        const sectionScale = lerp(0.58, 1.18, cam.drama) * (1 - outroProg * 0.55);
+        const preset = PULSE_PRESETS[motionCfg.beat_pulse_mode] || PULSE_PRESETS.subtle;
+        const breathWave = 0.5 + 0.5 * Math.sin(t * 1.45);
+        const vocalSwell = clamp01(energy * 0.85 + breathWave * 0.22) * (1 - outroProg * 0.55);
+
+        let jedag = 0;
+        if (preset.kind === "dug") {
+          jedag = (preset.kickGate ? beat.kickPunch : beat.punch) * sectionScale;
+        } else if (preset.kind === "shimmer") {
+          jedag = beat.punch * sectionScale * 0.45;
+        }
+        const fxState = {
+          bloom: preset.bloom * vocalSwell * (0.65 + 0.45 * cam.drama),
+          shimmer: preset.shimmer * clamp01(energy * 0.65 + beat.punch * 0.50) * (0.55 + 0.55 * cam.drama) * (1 - outroProg * 0.55),
+        };
+        const swayAmp = preset.kind === "breathe" ? 0.68 : (preset.kind === "shimmer" ? 0.82 : 1.0);
+        const swayX = Math.sin(beat.phase * Math.PI * 0.5) * (26 + 10 * cam.drama) * swayAmp * (vw / 1080) * (1 - outroProg * 0.5);
+        const swayY = Math.cos(beat.phase * Math.PI * 0.25) * 12 * swayAmp * (vh / 1920) * (1 - outroProg * 0.5);
+
+        const curAtmo = sampleDynamicAtmosphere(t);
+        applyAtmosphereVars(curAtmo);
+        drawAtmosphere(t, energy, bass, jedag, cam.drama, cam, swayX, swayY, fxState, curAtmo);
+        updateToastHud(t, vh);
+        const tabSlideX = updateTabSwitch(t);
+        const glitchState = evalGlitchCut(t);
+        const visState = updateVisualShowcaseHud(t, vw, vh);
+        updateStatusWaveform(t, energy, bass, jedag);
+
+        let activeIdx = 0;
+        for (let i = 0; i < LINES.length; i++) {
+          if (!LINES[i].blank && LINES[i].start <= t) activeIdx = i;
+        }
+        updateFindReplaceHud(t, activeIdx, cam.scroll);
+        const activeLine = LINES[activeIdx] || { ln: 1 };
+        const liftInfo = evalLineLift(activeLine, t);
+        const dramaInfo = getReffDrama(t, activeLine);
+        const dofBoost = 1 + cam.drama * 0.45;
+        const dofStrength = motionCfg.dof_blur === false ? 0 : (1 - outroProg) * (0.35 + 0.65 * introProg) * dofBoost;
+        const dofBucket = Math.round(dofStrength * 30);
+        const liftBucket = liftInfo.active ? Math.round(liftInfo.amt * 48) : 0;
+
+        const states = [];
+        const keyParts = [activeIdx, dofBucket, dramaInfo.label, liftBucket];
+        let hasActiveError = false;
+        let activeCol = 1;
+        for (let i = 0; i < LINES.length; i++) {
+          const st = evalLineState(LINES[i], t);
+          states.push(st);
+          if (st.visible) {
+            const selOn = Boolean(LINES[i].select && t >= LINES[i].select.at && t <= LINES[i].select.end);
+            keyParts.push(i, st.text.length, st.isErr ? 1 : 0, st.diffMode, st.suggest ? 1 : 0, selOn ? 1 : 0, st.badge ? st.badge.type : "");
+          }
+          if (st.isErr) hasActiveError = true;
+          if (i === activeIdx) activeCol = st.caretCol + 1;
+        }
+        const editorKey = keyParts.join("|");
+
+        if (editorKey !== lastEditorKey) {
+          lastEditorKey = editorKey;
+          const rowsHtml = [];
+          for (let i = 0; i < LINES.length; i++) {
+            const line = LINES[i];
+            const st = states[i];
+            if (!st.visible) continue;
+
+            const isActive = i === activeIdx;
+            const isLifted = isActive && liftInfo.active;
+            const role = String(line.role || "").toLowerCase();
+            const isReffLine = Boolean(line.highlight || line.climax || role === "reff" || role === "chorus" || role === "climax");
+            const dist = Math.abs(activeIdx - i);
+            let blurPx = dist === 0 ? 0 : Math.min(3.8, Math.pow(dist, 1.18) * 0.68) * dofStrength;
+            let rowOpacity = dist === 0 ? 1 : Math.max(0.46, 1 - dist * 0.075 * dofStrength);
+            if (liftInfo.active && !isLifted) {
+              // Surrounding code rows smoothly dim & blur into bokeh while the sustained lyric lifts in 3D!
+              blurPx += 4.2 * liftInfo.amt;
+              rowOpacity *= (1 - 0.68 * liftInfo.amt);
+            }
+            const liftStyle = isLifted
+              ? `transform:translate3d(${liftInfo.xOff.toFixed(1)}px,${liftInfo.yOff.toFixed(1)}px,0) scale(${liftInfo.scale.toFixed(4)});letter-spacing:${liftInfo.trackEm.toFixed(3)}em;`
+              : "";
+            const lnStr = String(line.ln ?? (i + 1)).padStart(2, "0");
+            const gutterCls = (st.diffMode === "del" || st.diffMode === "strike")
+              ? " del"
+              : (st.diffMode === "add" ? " add" : (line.gutter ? ` ${line.gutter}` : ""));
+            const diffRowCls = (st.diffMode === "del" || st.diffMode === "strike")
+              ? " diff-del-row"
+              : (st.diffMode === "add" ? " diff-add-row" : "");
+
+            const heroSet = new Set(GLOBAL_HERO_WORDS);
+            if (Array.isArray(line.heroWords)) {
+              for (const hw of line.heroWords) heroSet.add(String(hw).toLowerCase());
+            }
+
+            let codeHtml = "";
+            if (isActive && st.isErr) {
+              const before = st.text.slice(0, st.caretCol);
+              const after = st.text.slice(st.caretCol);
+              codeHtml = `${highlightTS(before, st.errWord, heroSet)}<span class="caret" id="active-caret"></span>${highlightTS(after, null, heroSet)}`;
+            } else {
+              codeHtml = highlightTS(st.text, st.errWord, heroSet) + (isActive ? '<span class="caret" id="active-caret"></span>' : "");
+            }
+            if (st.diffMode === "strike") {
+              codeHtml = `<span class="diff-strike">${codeHtml}</span>`;
+            } else if (line.select && t >= line.select.at && t <= line.select.end && line.select.word) {
+              const targetWord = esc(line.select.word);
+              if (codeHtml.includes(targetWord)) {
+                codeHtml = codeHtml.replace(targetWord, `<span class="code-sel">${targetWord}</span>`);
+              }
+            }
+
+            const badgeHtml = st.badge
+              ? `<span class="diag-badge ${st.badge.type}">${esc(st.badge.msg)}</span>`
+              : "";
+
+            let suggestHtml = "";
+            if (isActive && st.suggest && Array.isArray(st.suggest.items) && st.suggest.items.length) {
+              const leftPx = Math.max(16, Math.min(140, Math.round(st.caretCol * 12.6 - 130)));
+              const itemsHtml = st.suggest.items.map((it) =>
+                `<div class="is-item${it.selected ? " selected" : ""}">` +
+                  `<span class="is-left"><span class="is-kind">${esc(it.kind || "✦")}</span><span>${esc(it.label)}</span></span>` +
+                  `<span class="is-detail">${esc(it.detail || "")}</span>` +
+                `</div>`
+              ).join("");
+              suggestHtml = `<div class="intellisense-popup" style="left:${leftPx}px;">${itemsHtml}</div>`;
+            }
+
+            const reflHtml = motionCfg.glass_reflection !== false && isActive && !suggestHtml && st.text.trim()
+              ? `<div class="active-reflection">${highlightTS(st.text, false, heroSet)}</div>`
+              : "";
+
+            rowsHtml.push(
+              `<div class="code-row${isActive ? " active-row" : ""}${isReffLine ? " reff-line" : ""}${isLifted ? " lifted-row" : ""}${diffRowCls}" style="filter:blur(${blurPx.toFixed(2)}px);opacity:${rowOpacity.toFixed(3)};${liftStyle}">` +
+                `<span class="ln-num">${lnStr}</span>` +
+                `<span class="git-bar${gutterCls}"></span>` +
+                `<span class="code-line-wrap"><span class="code-text">${codeHtml}</span>${badgeHtml}${suggestHtml}</span>` +
+                reflHtml +
+              `</div>`
+            );
+          }
+          editorEl.innerHTML = rowsHtml.join("");
+
+          const chromeBlur = Math.min(3.2, Math.max(0, activeIdx - 1) * 0.45) * dofStrength;
+          chromeEls.forEach((el) => {
+            if (el) el.style.filter = chromeBlur > 0.05 ? `blur(${chromeBlur.toFixed(2)}px)` : "";
+          });
+          sbPosEl.textContent = `Ln ${String(activeLine.ln ?? (activeIdx + 1)).padStart(2, "0")}, Col ${activeCol}`;
+          sbErrEl.textContent = hasActiveError ? "✕ 1 error (TS2322)" : "✓ 0 errors";
+          sbErrEl.style.color = hasActiveError ? "#fb7185" : "#4ade80";
+
+          sectionPillEl.textContent = outroProg > 0.3 ? "DEPLOY" : dramaInfo.label;
+          sectionPillEl.classList.toggle("is-reff", dramaInfo.label === "REFF" || dramaInfo.label === "CLIMAX");
+        }
+
+        // Apply 240Hz smooth virtual editor scroll, tab-switch slide, minimap & scrollbar thumb
+        editorEl.style.transform = `translate3d(${tabSlideX.toFixed(1)}px, ${(-cam.scroll).toFixed(2)}px, 0)`;
+        const maxScroll = Math.max(1, (LINES.length - VISIBLE_ROWS + 1) * ROW_H);
+        const scrollRatio = clamp01(cam.scroll / maxScroll);
+        scrollThumbEl.style.transform = `translate3d(0, ${(scrollRatio * 740).toFixed(1)}px, 0)`;
+        mmViewportEl.style.transform = `translate3d(0, ${(scrollRatio * 140).toFixed(1)}px, 0)`;
+        if (activeIdx !== lastMinimapActiveIdx) {
+          lastMinimapActiveIdx = activeIdx;
+          minimapEl.querySelectorAll(".mm-line").forEach((m, idx) => m.classList.toggle("mm-active", idx === activeIdx));
+        }
+
+        // Terminal: either active `terminal_burst` log burst (before outro) OR finale `git push` sequence
+        const termKeyParts = [];
+        const termHtml = [];
+        const activeBurst = t < outroStart
+          ? EVENTS.find((ev) => ev.type === "terminal_burst" && t >= ev.at && t <= ev.end + 0.6)
+          : null;
+        if (activeBurst && Array.isArray(activeBurst.lines)) {
+          termKeyParts.push("burst", activeBurst.at);
+          activeBurst.lines.forEach((bl, bi) => {
+            if (t < bl.at) return;
+            const endT = bl.end ?? (bl.at + 0.45);
+            const p = endT > bl.at ? clamp01((t - bl.at) / (endT - bl.at)) : 1;
+            termKeyParts.push(bi, Math.round(p * 36));
+            const txt = String(bl.text || "").slice(0, Math.max(1, Math.ceil(String(bl.text || "").length * p)));
+            const lvl = String(bl.level || "info").toLowerCase();
+            const cls = lvl === "warn" ? "t-warn" : (lvl === "err" ? "t-err" : (lvl === "ok" ? "t-ok" : (lvl === "cmd" ? "t-cmd" : "t-info")));
+            termHtml.push(`<div class="t-line"><span class="${cls}">${esc(txt)}</span></div>`);
+          });
+        } else {
+          for (let i = 0; i < TERM_STEPS.length; i++) {
+            const step = TERM_STEPS[i];
+            if (t < step.at) continue;
+            const p = step.end > step.at ? clamp01((t - step.at) / (step.end - step.at)) : 1;
+            termKeyParts.push(i, Math.round(p * 48));
+            termHtml.push(`<div class="t-line">${step.render(p)}</div>`);
+          }
+        }
+        const termKey = termKeyParts.join("|");
+        if (termKey !== lastTermKey) {
+          lastTermKey = termKey;
+          termBodyEl.innerHTML = termHtml.join("");
+        }
+
+        // 1) Pure smooth 240Hz spring 3D camera (+ optional brief glitch_cut micro-jitter)
+        const camZoom = cam.z * (vw / 1080);
+        const gx = swayX + glitchState.jitterX;
+        const gy = swayY + glitchState.jitterY;
+
+        cameraRig.style.transform =
+          `translate3d(${gx.toFixed(2)}px, ${gy.toFixed(2)}px, 0) ` +
+          `rotateX(${cam.rx.toFixed(3)}deg) rotateY(${cam.ry.toFixed(3)}deg) rotateZ(${cam.rz.toFixed(3)}deg) ` +
+          `scale3d(${camZoom.toFixed(5)}, ${camZoom.toFixed(5)}, 1) ` +
+          `translate3d(${(-cam.x).toFixed(2)}px, ${(-cam.y).toFixed(2)}px, 0)`;
+
+        // 2) Decoupled centered beat "dug" pulse (ONLY when preset has scale > 0 & kick gate passes!)
+        const dugScale = 1 + jedag * (preset.scaleBase + preset.scaleStr * beat.strength);
+        const dugTf = `scale3d(${dugScale.toFixed(5)}, ${dugScale.toFixed(5)}, 1)`;
+        stageEl.style.transform = dugTf;
+        stageEl.style.filter = "";
+        fxCanvas.style.transform = dugTf;
+
+        // 3) Reff / Climax dramatic lighting & anamorphic beam + adaptive glow/shimmer + glitch RGB split + letterbox
+        const reffEnergy = clamp01((cam.drama - 0.45) / 0.55) * (1 - outroProg);
+        beamEl.style.opacity = (reffEnergy * (0.62 + jedag * 0.30 + fxState.bloom * 0.55 + fxState.shimmer * 0.55)).toFixed(3);
+        const glowDrive = preset.kind === "breathe" ? vocalSwell : (preset.kind === "shimmer" ? Math.max(jedag, vocalSwell * 0.75) : jedag);
+        const bright = 1 + glowDrive * preset.bright + bass * 0.02 + reffEnergy * 0.06;
+        const sat = 1 + glowDrive * preset.sat + reffEnergy * 0.14;
+        ideWindow.style.filter = `brightness(${bright.toFixed(3)}) saturate(${sat.toFixed(3)})${glitchState.active ? " " + glitchState.filter : ""}`;
+        beatFlashEl.style.opacity = clamp01(jedag * preset.flash * (0.65 + 0.55 * cam.drama) + fxState.shimmer * 0.14 + liftInfo.flash + visState.whipFlash + glitchState.flash).toFixed(3);
+
+        if (motionCfg.reff_letterbox !== false) {
+          const lbH = 110 * (vh / 1920);
+          const lbShow = easeInOutCubic(reffEnergy);
+          lbTopEl.style.height = `${lbH.toFixed(1)}px`;
+          lbBotEl.style.height = `${lbH.toFixed(1)}px`;
+          lbTopEl.style.transform = `translate3d(0, ${(-(1 - lbShow) * lbH).toFixed(1)}px, 0)`;
+          lbBotEl.style.transform = `translate3d(0, ${((1 - lbShow) * lbH).toFixed(1)}px, 0)`;
+        }
+
+        const fadeIn = 1 - clamp01((t - clipStart) / 0.35);
+        const fadeOut = clamp01((t - (clipEnd - 0.85)) / 0.85);
+        fadeCurtain.style.opacity = Math.max(fadeIn, fadeOut).toFixed(3);
+      }
+
+      function buildDefaultTerminal(tCfg, fileName, totalLines) {
+        const user = (tCfg && tCfg.user) || "dev@lytune";
+        const commitMsg = (tCfg && tCfg.commit_msg) || `feat: ${((cfg.track && cfg.track.title) || "lyric").toLowerCase()}`;
+        const repo = (tCfg && tCfg.repo) || `github.com/lytune/${fileName.replace(/\.[^.]+$/, "")}.git`;
+        const pushedNote = (tCfg && tCfg.pushed_note) || "✓ main -> main · pushed (ᵕ‿ᵕ)";
+        const base = outroStart + 0.70;
+        const cmd1 = `git add ${fileName}`;
+        const cmd2 = `git commit -m "${commitMsg}"`;
+        const cmd3 = "git push -u origin main";
+        return [
+          { at: base,        end: base + 0.75, render: (p) => `<span class="t-user">${esc(user)} $</span> <span class="t-cmd">${esc(cmd1.slice(0, Math.ceil(cmd1.length * p)))}</span>` },
+          { at: base + 0.85, end: base + 1.75, render: (p) => `<span class="t-user">${esc(user)} $</span> <span class="t-cmd">${esc(cmd2.slice(0, Math.ceil(cmd2.length * p)))}</span>` },
+          { at: base + 1.80, end: base + 1.80, render: () => `<span class="t-info">[main 133f0a] 1 file changed, ${totalLines} insertions(+) · 10/10</span>` },
+          { at: base + 1.90, end: base + 2.50, render: (p) => `<span class="t-user">${esc(user)} $</span> <span class="t-cmd">${esc(cmd3.slice(0, Math.ceil(cmd3.length * p)))}</span>` },
+          { at: base + 2.55, end: base + 2.55, render: () => `<span class="t-url">-&gt; ${esc(repo)}</span>` },
+          { at: base + 2.70, end: base + 2.70, render: () => `<span class="t-ok">${esc(pushedNote)}</span>` },
+        ];
+      }
+
+      function populateChrome(track) {
+        const fileName = track.file_name || "lyricMotion.ts";
+        const fnName = track.function_name || fileName.replace(/\.[^.]+$/, "");
+        const projName = track.project_name || "Code-Lyric Motion Graphics";
+
+        document.getElementById("title-pill").textContent = `${fileName} — ${projName}`;
+        document.getElementById("tab-filename").textContent = fileName;
+        document.getElementById("crumb-proj").textContent = projName;
+        document.getElementById("crumb-file").textContent = fileName;
+        document.getElementById("crumb-fn").textContent = `ƒ ${fnName}`;
+        document.getElementById("sb-proj").textContent = projName;
+
+        const tabFiles = [fileName];
+        for (const ev of EVENTS) {
+          if (ev.type === "tab_switch" && ev.file && !tabFiles.includes(ev.file)) {
+            tabFiles.push(ev.file);
+          }
+        }
+        if (tabFiles.length === 1) tabFiles.push("memory.d.ts");
+        tabsEl.innerHTML = tabFiles.map((tf, idx) =>
+          `<div class="ide-tab${idx === 0 ? " active" : ""}" data-file="${esc(tf)}">` +
+            `<span class="ts-chip">TS</span><span>${esc(tf)}</span>` +
+            (idx === 0 ? `<span class="dirty-dot"></span>` : `<span style="opacity:0.45;margin-left:4px;">×</span>`) +
+          `</div>`
+        ).join("");
+        lastActiveTabFile = fileName;
+
+        const sideFiles = Array.isArray(track.sidebar_files) && track.sidebar_files.length
+          ? [...track.sidebar_files]
+          : [
+              { name: fileName, badge: "TS", active: true, modified: true },
+              { name: "lyric.ts", badge: "TS" },
+              { name: "memory.d.ts", badge: "TS" },
+              { name: "package.json", icon: "{}", color: "#fbbf24" },
+              { name: "README.md", icon: "i", color: "#38bdf8" },
+            ];
+        for (const tf of tabFiles) {
+          if (!sideFiles.some((sf) => sf.name === tf)) {
+            sideFiles.splice(1, 0, { name: tf, badge: "TS", modified: true });
+          }
+        }
+        sidebarEl.innerHTML = `<div class="side-head">EXPLORER</div>` + sideFiles.map((f) => {
+          const icon = f.badge
+            ? `<span class="ts-chip">${esc(f.badge)}</span>`
+            : `<span style="color:${esc(f.color || "#38bdf8")};font-weight:700;">${esc(f.icon || "•")}</span>`;
+          const mod = f.modified ? `<span class="mod-badge">M</span>` : "";
+          return `<div class="side-item${f.active ? " active" : ""}" data-file="${esc(f.name)}"><span class="file-l">${icon}<span>${esc(f.name)}</span></span>${mod}</div>`;
+        }).join("");
+      }
+
+      async function boot() {
+        const res = await fetch("./cinema_config.json");
+        cfg = await res.json();
+
+        const track = cfg.track || {};
+        clipStart = Number(track.clip_start ?? 0);
+        clipEnd = Number(track.clip_end ?? (clipStart + 30));
+        outroStart = Number(track.outro_start ?? Math.max(clipStart + 2, clipEnd - 4.4));
+        motionCfg = { ...motionCfg, ...(cfg.motion || {}) };
+
+        const qs = new URLSearchParams(window.location.search);
+        if (qs.get("theme")) motionCfg.theme = qs.get("theme");
+        if (qs.get("pulse")) motionCfg.beat_pulse_mode = qs.get("pulse");
+        if (qs.get("atmosphere")) motionCfg.atmosphere = qs.get("atmosphere");
+        if (qs.get("letterbox") === "0") motionCfg.reff_letterbox = false;
+
+        applyThemeChrome(motionCfg.theme || "oled-midnight");
+        atmo = ATMOSPHERES[motionCfg.atmosphere] || ATMOSPHERES["midnight-neon"];
+        applyAtmosphereVars(atmo);
+
+        LINES = (cfg.lines || []).map((ln, idx) => ({ ln: ln.ln ?? (idx + 1), ...ln }));
+        EVENTS = Array.isArray(cfg.events) ? cfg.events : [];
+        GLOBAL_HERO_WORDS = Array.isArray(track.hero_words)
+          ? track.hero_words.map((w) => String(w).toLowerCase())
+          : [];
+        buildMoodTimeline();
+        cameraRig.style.width = `${RIG_W}px`;
+        cameraRig.style.height = `${RIG_H}px`;
+
+        populateChrome(track);
+        buildMinimap();
+
+        const aa = cfg.audio_analysis || {};
+        if (!motionCfg.beat_pulse_mode || motionCfg.beat_pulse_mode === "auto") {
+          const rec = aa.music_profile && aa.music_profile.recommended_fx_mode;
+          motionCfg.beat_pulse_mode = (rec && PULSE_PRESETS[rec]) ? rec : "subtle";
+        }
+        if (aa.bpm) sbBpmEl.textContent = `${Math.round(aa.bpm)} BPM`;
+        if (aa.beat_period) beatPeriod = Number(aa.beat_period);
+        beatEvents = Array.isArray(aa.beat_events) && aa.beat_events.length
+          ? aa.beat_events
+          : (aa.beats || []).map((bt, idx) => ({ t: bt, s: 0.75, idx }));
+        if (beatEvents.length) {
+          const firstInClip = beatEvents.find((b) => b.t >= clipStart);
+          firstBeatT = firstInClip ? firstInClip.t : beatEvents[0].t;
+        }
+
+        let finalFileName = track.file_name || "lyricMotion.ts";
+        for (const ev of EVENTS) {
+          if (ev.type === "tab_switch" && ev.file) finalFileName = ev.file;
+        }
+        TERM_STEPS = buildDefaultTerminal(cfg.terminal, finalFileName, LINES.length);
+
+        await document.fonts.ready;
+        await preloadVisualAssets();
+        bakeCameraTrajectory(window.innerWidth || 1080, window.innerHeight || 1920);
+
+        window.__LYRIC_STUDIO__ = {
+          ready: true,
+          seekTo(timeSec) {
+            renderFrame(timeSec);
+          },
+          getCameraStats() {
+            if (!camBake) return null;
+            let minX = Infinity, maxX = -Infinity, maxStepX = 0, prevX = null;
+            const dt60 = 1 / 60;
+            for (let t = clipStart + 2.5; t < outroStart - 0.5; t += dt60) {
+              const c = sampleBakedCamera(t);
+              if (c.x < minX) minX = c.x;
+              if (c.x > maxX) maxX = c.x;
+              if (prevX !== null) maxStepX = Math.max(maxStepX, Math.abs(c.x - prevX));
+              prevX = c.x;
+            }
+            return {
+              theme: activeThemeKey,
+              minX: Number(minX.toFixed(1)),
+              maxX: Number(maxX.toFixed(1)),
+              spanX: Number((maxX - minX).toFixed(1)),
+              maxFrameStepX: Number(maxStepX.toFixed(2)),
+            };
+          },
+        };
+        renderFrame(clipStart);
+      }
+
+      boot().catch((err) => console.error(err));
+    })();
+  </script>
+</body>
+</html>
