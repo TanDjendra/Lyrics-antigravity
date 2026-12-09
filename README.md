@@ -90,15 +90,54 @@ playwright install chromium
 
 ## Option 1: Use as an AI Agent Skill (Recommended)
 
-This repository includes a standard [`SKILL.md`](./SKILL.md) at the root, so AI coding agents can automatically acquire synced lyrics, propose custom events & themes for any song, author `cinema_config.json`, run visual QA keyframes, and render the final 60fps MP4 for you.
+This repository includes a standard [`SKILL.md`](./SKILL.md) at the root so AI coding agents (**Antigravity**, **Claude Code**, **Cursor**, **Codex**) can run the entire production pipeline for you end-to-end.
 
-- **Antigravity:** Copy or clone this folder into `~/.gemini/config/skills/code-lyric-cinema`
-- **Other Skills-compatible Agents (Claude Code / Cursor / Codex):**
+### 1. Install the Skill
+
+- **Antigravity:**
+  ```bash
+  git clone https://github.com/TanDjendra/Lyrics-antigravity.git ~/.gemini/config/skills/code-lyric-cinema
+  ```
+- **Claude Code / Cursor / Codex (`skills` CLI):**
   ```bash
   npx skills add TanDjendra/Lyrics-antigravity
   ```
-- Then simply prompt your agent:
+
+### 2. Prompt Your Agent (Examples)
+
+- **Interactive mode (default — agent proposes cut, custom events & IDE theme for you to approve):**
   > *"Create a 60fps 3D VS Code lyric video for Zedd - Clarity"*
+- **Using a local audio file with custom theme:**
+  > *"Make a 60fps code-lyric video from ./my_song.mp3 using the tokyo-night theme and no particles"*
+- **One-shot auto mode (skip approval questions and render immediately):**
+  > *"Create a 60fps 3D VS Code lyric video for Taylor Swift - The Fate of Ophelia, auto-pick the best events & theme and render right away"*
+
+### 3. What Happens Automatically
+
+1. **Audio & Synced LRC Acquisition:** Finds or loads your audio and verifies 0.00s lyric alignment + BPM/bass profile.
+2. **Creative Event & Theme Proposal:** Proposes concrete song-matched IDE events (e.g., `TS2322` error gag, `git diff` rewrite, 3D sustained-note lift + *whoosh*, `Find & Replace`, blurred backdrop + foley SFX) and lets you pick one of the 8 IDE themes.
+3. **Visual QA Check (Zero Clipping):** Renders representative 2× Retina QA keyframes and inspects every frame visually before committing to a full render.
+4. **Ultra-Sharp 60fps Render & `ffprobe` Verification:** Renders 2× supersampled lossless PNG frames in parallel and verifies `1080×1920 @ 60fps`, BT.709 `yuv420p`, and stereo AAC + SFX audio.
+
+---
+
+## Recommended AI Models & Hardware
+
+> **Zero AI tokens spent on rendering:** The heavy 60fps frame rendering runs **100% locally on your machine** (Playwright Chromium + FFmpeg). The AI model is only used to sync lyrics, author poetic TypeScript + creative events in `cinema_config.json`, visually inspect QA keyframes, and invoke the CLI scripts.
+
+### Recommended AI Models (for Agent Skill Mode)
+
+| Tier | Recommended Models | Why It Works Best |
+| :--- | :--- | :--- |
+| **Best (Recommended)** | **Gemini Pro (High)**, **Claude Sonnet 4.5+**, **Claude Opus 4+** | Strong **multimodal vision** to audit 9–12 QA keyframe PNGs for clipping, highly creative song-to-TypeScript event authoring, and exact LRC timestamp math without overlapping events. |
+| **Fast & Budget-Friendly** | **Gemini Flash**, **GPT-5 mini**, **Claude Haiku 4.5** | Fast and cost-efficient for straightforward tracks with clean LRC files; double-check QA keyframes when stacking 5+ events. |
+| **Not Recommended** | Small or **non-vision** models (e.g. *Flash Lite*, local 7B/8B models) | Cannot visually inspect QA keyframe PNGs and are prone to malformed JSON, truncated lyrics, or overlapping event timestamps. |
+
+### Local PC Requirements (for Rendering)
+
+- **CPU:** 4–6+ cores recommended (~4–5 min for a 45s Ultra-Sharp `--dpr 2.0 --capture-format png` 60fps clip across 6 parallel workers; ~2 min in draft mode `--dpr 1.0 --capture-format jpeg`).
+- **RAM:** 8 GB minimum (16 GB recommended when running 6 parallel Chromium workers).
+- **GPU (Optional):** If an **NVIDIA GPU** is available, `render_cinema.py` automatically detects and uses `h264_nvenc` for hardware-accelerated encoding.
 
 ---
 
